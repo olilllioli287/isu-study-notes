@@ -1,0 +1,1226 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ 入門：基本語法到迴圈</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><style>
+/* Layout: 工程筆記本 — 淡格線紙面,每一課是一頁筆記:左邊程式碼、右邊終端機輸出,下面是指令卡 */
+:root {
+  --paper: #f5f6f2;
+  --grid: rgba(47, 84, 150, 0.07);
+  --ink: #1c2530;
+  --muted: #5a6470;
+  --rule: #d8dcd6;
+  --card: #ffffff;
+  --accent: #2c56b8;
+  --accent-soft: #e4ebfa;
+  --trap: #a8442a;
+  --trap-soft: #f8e9e3;
+  --done: #2f7a4d;
+  --done-soft: #e2f1e7;
+  --term-bg: #161b21;
+  --term-fg: #d4e0cf;
+  --term-dim: #7f8c86;
+  --code-bg: #fbfbf8;
+  --tok-kw: #2c56b8;
+  --tok-str: #8a5a12;
+  --tok-num: #a8442a;
+  --tok-com: #7b858f;
+  --tok-dir: #6b3fa0;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14181d; --grid: rgba(120, 160, 230, 0.06); --ink: #e3e7ea; --muted: #9aa4ad;
+    --rule: #2b323a; --card: #1b2027; --accent: #7fa2f0; --accent-soft: #223152;
+    --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+    --term-bg: #0d1013; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #171c22;
+    --tok-kw: #8fb0f5; --tok-str: #e2b86b; --tok-num: #f09a7c; --tok-com: #7d8893; --tok-dir: #c39cf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14181d; --grid: rgba(120, 160, 230, 0.06); --ink: #e3e7ea; --muted: #9aa4ad;
+  --rule: #2b323a; --card: #1b2027; --accent: #7fa2f0; --accent-soft: #223152;
+  --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+  --term-bg: #0d1013; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #171c22;
+  --tok-kw: #8fb0f5; --tok-str: #e2b86b; --tok-num: #f09a7c; --tok-com: #7d8893; --tok-dir: #c39cf0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+code, pre { font-family: var(--font-mono); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 頁首 ---------- */
+.masthead { display: grid; gap: 12px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.masthead h1 { font-size: clamp(32px, 6vw, 52px); font-weight: 900; letter-spacing: -0.01em; }
+.masthead h1 span { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.masthead .lede { color: var(--muted); max-width: 62ch; }
+
+.progress { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink); text-decoration: none;
+}
+.chip.done { border-color: transparent; background: var(--done-soft); color: var(--done); }
+.chip.now { border-color: var(--accent); color: var(--accent); }
+.chip.later { color: var(--muted); }
+
+/* ---------- 指令速查 ---------- */
+.index { margin-top: 36px; }
+.index h2, .lesson-head h2 { font-size: 24px; font-weight: 900; }
+.index .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.table-scroll { overflow-x: auto; margin-top: 16px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td code { font-size: 14px; color: var(--accent); white-space: nowrap; }
+td a { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+
+/* ---------- 每一課 ---------- */
+.lesson { margin-top: 64px; display: grid; gap: 24px; scroll-margin-top: 16px; }
+.lesson-head { display: grid; gap: 8px; }
+.lesson-no { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.status { font-family: var(--font-body); font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+.status.done { background: var(--done-soft); color: var(--done); }
+.status.now { background: var(--accent-soft); color: var(--accent); }
+.key { font-size: 17px; max-width: 68ch; }
+.key strong { background: linear-gradient(transparent 60%, var(--accent-soft) 60%); font-weight: 700; }
+
+.pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 820px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.panel { min-width: 0; display: grid; gap: 6px; }
+.panel-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+
+.code {
+  position: relative; margin: 0; padding: 14px 16px; overflow-x: auto;
+  background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px;
+  font-size: 14px; line-height: 1.65; tab-size: 4; color: var(--ink);
+}
+.code code { font-family: inherit; background: none; color: inherit; }
+.copy {
+  font-family: var(--font-body); font-size: 12px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--card); color: var(--muted);
+  border-radius: 4px; padding: 2px 10px;
+}
+.copy:hover { color: var(--accent); border-color: var(--accent); }
+
+.term {
+  margin: 0; padding: 14px 16px; overflow-x: auto; border-radius: 6px;
+  background: var(--term-bg); color: var(--term-fg); font-size: 14px; line-height: 1.65;
+}
+.term .in { color: #9cc4ff; }
+.term .note { color: var(--term-dim); }
+.pending { padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 6px; color: var(--muted); font-size: 14px; background: var(--card); }
+
+/* 指令卡 */
+.cmds-title { font-size: 17px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+.cmds-title small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.cmds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.cmd { min-width: 0; display: grid; gap: 8px; align-content: start; padding: 14px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
+.cmd-name { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
+.cmd p { font-size: 15px; }
+.cmd .code { font-size: 13px; padding: 10px 12px; }
+.cmd .result { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.cmd .result b { color: var(--ink); font-weight: 600; }
+
+/* 踩過的坑 */
+.trap { display: grid; gap: 8px; padding: 14px 18px; background: var(--trap-soft); border-radius: 6px; }
+.trap h3 { font-size: 15px; color: var(--trap); }
+.trap ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.trap code { font-size: 14px; }
+
+details.quiz { padding: 12px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
+details.quiz summary { cursor: pointer; font-weight: 700; }
+details.quiz[open] summary { margin-bottom: 10px; }
+details.quiz p + .code, details.quiz .code + p { margin-top: 10px; }
+
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+
+/* Prism token colors(程式碼上色) */
+.token.comment { color: var(--tok-com); font-style: italic; }
+.token.keyword, .token.boolean { color: var(--tok-kw); font-weight: 600; }
+.token.string, .token.char { color: var(--tok-str); }
+.token.number { color: var(--tok-num); }
+.token.macro, .token.directive, .token.directive-hash, .token.property { color: var(--tok-dir); }
+.token.operator, .token.punctuation { color: var(--ink); }
+.token.function { color: var(--ink); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style><style>@media print{pre,code,pre code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible!important}pre,tr,li,figure,.card,.cmd,.sym,.pair,.trap,article{break-inside:avoid}h1,h2,h3,h4{break-after:avoid}details::details-content{content-visibility:visible;display:block;height:auto}}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 16px"><h1>C++ 入門：基本語法到迴圈</h1><p>從整數除法到 for 迴圈，每課都附踩過的坑。</p><section class="index" id="index">
+  <h2>指令速查</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>指令</th><th>做什麼</th></tr></thead>
+      <tbody>
+        <tr><td><code>#include &lt;iostream&gt;</code></td><td>載入輸入輸出工具，沒有它就不能用 cout、cin</td></tr>
+        <tr><td><code>using namespace std;</code></td><td>讓你可以直接寫 <code>cout</code>，不用寫成 <code>std::cout</code></td></tr>
+        <tr><td><code>int main() { … }</code></td><td>程式的起點，從這裡開始一行一行往下執行</td></tr>
+        <tr><td><code>cout &lt;&lt;</code></td><td>把東西印到螢幕上</td></tr>
+        <tr><td><code>endl</code></td><td>換行</td></tr>
+        <tr><td><code>/</code></td><td>除法。兩個整數相除，小數直接丟掉</td></tr>
+        <tr><td><code>%</code></td><td>取餘數</td></tr>
+        <tr><td><code>return 0;</code></td><td>程式正常結束</td></tr>
+        <tr><td><code>int</code></td><td>宣告整數變數</td></tr>
+        <tr><td><code>double</code></td><td>宣告可以放小數的變數</td></tr>
+        <tr><td><code>cin &gt;&gt;</code></td><td>從鍵盤讀進一個值，放進變數</td></tr>
+        <tr><td><code>static_cast&lt;型別&gt;(值)</code></td><td>把值暫時當成另一種型別來用</td></tr>
+        <tr><td><code>n++</code> / <code>++n</code></td><td>n 加 1。差在算式拿到的是加之前還是加之後的值</td></tr>
+        <tr><td><code>n--</code> / <code>--n</code></td><td>n 減 1，規則同上</td></tr>
+        <tr><td><code>cout.setf(ios::fixed)</code></td><td>用一般小數寫法，並固定小數點後的位數</td></tr>
+        <tr><td><code>cout.precision(n)</code></td><td>設定小數點後要印幾位（搭配 fixed）</td></tr>
+        <tr><td><code>\t</code></td><td>Tab，跳到下一個對齊位置，用來排表格</td></tr>
+        <tr><td><code>\"</code></td><td>在字串裡印出雙引號</td></tr>
+        <tr><td><code>\\</code></td><td>在字串裡印出一個反斜線</td></tr>
+        <tr><td><code>\n</code></td><td>在字串裡換行，跟 endl 效果一樣</td></tr>
+        <tr><td><code>+=  -=  *=  /=  %=</code></td><td>把變數自己拿來算，再存回去。<code>a += 5</code> 就是 <code>a = a + 5</code></td></tr>
+        <tr><td><code>// 註解</code></td><td>給人看的說明，編譯器會跳過不管</td></tr>
+        <tr><td><code>if (…) … else …</code></td><td>條件成立做 if 後面的事，不成立做 else 後面的事</td></tr>
+        <tr><td><code>==  !=  &lt;  &gt;  &lt;=  &gt;=</code></td><td>比較兩個值，結果是成立（true）或不成立（false）</td></tr>
+        <tr><td><code>&amp;&amp;</code></td><td>而且：兩邊都成立才成立</td></tr>
+        <tr><td><code>||</code></td><td>或者：其中一邊成立就成立</td></tr>
+        <tr><td><code>!</code></td><td>反過來：成立變不成立，不成立變成立</td></tr>
+        <tr><td><code>char</code></td><td>宣告放「一個字元」的變數，字元用單引號 <code>'A'</code></td></tr>
+        <tr><td><code>switch / case</code></td><td>看變數的值是哪一個，就跳到那個 case 開始做</td></tr>
+        <tr><td><code>break;</code></td><td>跳出 switch。沒寫的話會繼續做下一個 case</td></tr>
+        <tr><td><code>default:</code></td><td>上面的 case 都不符合時做這裡</td></tr>
+        <tr><td><code>case 'a': case 'A':</code></td><td>好幾個值共用同一段程式：上面的 case 不寫程式也不寫 break，故意往下穿透</td></tr>
+        <tr><td><code>for (起點; 條件; 每次做完要做的事)</code></td><td>重複執行大括號裡的程式。三格用分號隔開，順序不能換</td></tr>
+        <tr><td>巢狀迴圈</td><td>迴圈裡再放一個迴圈：外層每走一步，內層就從頭完整跑一輪</td></tr>
+        <tr><td><code>else if (…)</code></td><td>上一個條件不成立時，再檢查下一個條件。整串由上往下，第一個成立的做完就離開</td></tr>
+        
+        
+        
+        
+        
+              
+        
+        
+        
+        
+</tbody>
+    </table>
+  </div>
+</section><section class="lesson" id="l1">
+  <div class="lesson-head">
+    <p class="lesson-no">第 1 課 </p>
+    <h2>整數除法與餘數</h2>
+    <p class="key"><strong>兩個整數相除，結果還是整數，小數部分直接丟掉</strong>，不會四捨五入。只要其中一邊帶小數點，才會算出小數。<code>%</code> 拿的是餘數。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	cout &lt;&lt; 17 / 5 &lt;&lt; endl;
+	cout &lt;&lt; 17 / 5.0 &lt;&lt; endl;
+	cout &lt;&lt; 17.0 / 5 &lt;&lt; endl;
+	cout &lt;&lt; 17 % 5 &lt;&lt; endl;
+	cout &lt;&lt; 1 / 2 / 3.0 / 4 &lt;&lt; endl;
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">3
+3.4
+3.4
+2
+0</pre>
+      <p class="pending">最後一行由左算到右：<code>1 / 2</code> 是整數除法，先變成 0，後面的 <code>3.0</code> 來得太晚，0 除什麼都是 0。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>8 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">#include &lt;iostream&gt;</span>
+      <p>把 C++ 內建的「輸入輸出工具箱」載入進來。cout、cin、endl 都放在這個工具箱裡，不寫這行就不能用。</p>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;   // 正確
+#13/include &lt;iostream&gt;  // 打錯一個字也不行</code></pre>
+      <p class="result">打錯時編譯器會說 <b>use of undeclared identifier 'cout'</b>（不認識 cout），因為工具箱根本沒載入。</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">using namespace std;</span>
+      <p>標準工具的全名其實是 <code>std::cout</code>。寫了這行，就可以省略 <code>std::</code>，直接寫 <code>cout</code>。</p>
+<pre class="code"><code class="language-cpp">std::cout &lt;&lt; "Hi" &lt;&lt; std::endl;  // 沒寫 using 時
+cout &lt;&lt; "Hi" &lt;&lt; endl;            // 寫了 using 之後</code></pre>
+      <p class="result">兩行都印出 <b>Hi</b>。</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">int main() { … }</span>
+      <p>每支 C++ 程式都從 <code>main</code> 開始執行，大括號裡面的程式會一行一行往下跑。前面的 <code>int</code> 不能省略。</p>
+<pre class="code"><code class="language-cpp">int main()
+{
+	// 程式寫在這裡
+	return 0;
+}</code></pre>
+      <p class="result">漏寫 <code>int</code> 時，編譯器會說 <b>no template named 'main'; did you mean 'min'?</b>，這是編譯器猜錯了，看行號去找就對。</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">cout &lt;&lt;</span>
+      <p>把東西印到螢幕上。可以用好幾個 <code>&lt;&lt;</code> 串起來，文字要加雙引號，算式會先算好再印。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "a + b = " &lt;&lt; 3 + 4 &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>a + b = 7</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">endl</span>
+      <p>換行，意思是 end line。寫 <code>"\n"</code> 也有一樣的效果。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "A" &lt;&lt; endl;
+cout &lt;&lt; "B\n";
+cout &lt;&lt; "C";</code></pre>
+      <p class="result">輸出三行：<b>A</b>、<b>B</b>、<b>C</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">/</span>
+      <p>除法。<b>兩邊都是整數</b>時做整數除法，小數直接丟掉。只要有一邊是小數，就會算出完整答案。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; 7 / 2 &lt;&lt; endl;    // 整數 ÷ 整數
+cout &lt;&lt; 7 / 2.0 &lt;&lt; endl;  // 有一邊是小數</code></pre>
+      <p class="result">輸出：<b>3</b>，然後 <b>3.5</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">%</span>
+      <p>取餘數。<code>/</code> 問「可以分幾份」，<code>%</code> 問「分完還剩多少」。常拿來判斷奇數偶數：<code>n % 2</code> 是 0 就是偶數。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; 17 % 5 &lt;&lt; endl;  // 17 = 5×3 餘 2
+cout &lt;&lt; 8 % 2 &lt;&lt; endl;   // 8 是偶數</code></pre>
+      <p class="result">輸出：<b>2</b>，然後 <b>0</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">return 0;</span>
+      <p>告訴系統「程式正常結束了」，寫在 main 的最後一行。如果回傳的不是 0，F10 會在最後顯示紅字 <code>code is error</code>。</p>
+<pre class="code"><code class="language-cpp">	return 0;
+}</code></pre>
+      <p class="result">畫面上不會印出任何東西。</p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>踩過的坑</h3>
+    <ul>
+      <li>以為 <code>17 % 5</code> 是 3。3 是「商」，餘數是 2。</li>
+      <li>以為後面有 <code>3.0</code> 就會算出小數。除法是從左算到右，第一步就已經把小數丟掉了。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l2">
+  <div class="lesson-head">
+    <p class="lesson-no">第 2 課 </p>
+    <h2>型別轉換 static_cast</h2>
+    <p class="key">兩邊都是變數時，沒辦法在後面加 <code>.0</code>。這時候用 <strong>static_cast 先把其中一邊轉成小數，再除</strong>。轉換一定要在除法之前做。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	int a, b, c;
+	cout &lt;&lt; "scores: ";
+	cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+
+	int sum = a + b + c;
+	cout &lt;&lt; "wrong average = " &lt;&lt; sum / 3 &lt;&lt; endl;
+	cout &lt;&lt; "right average = " &lt;&lt; static_cast&lt;double&gt;(sum) / 3 &lt;&lt; endl;
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">scores: <span class="in">15 16 94</span>
+wrong average = 41
+right average = 41.6667</pre>
+      <p class="pending">藍色是輸入的數字。總和 125：直接除 3 會丟掉小數，得到 41；先轉成小數再除才是 41.6667。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>4 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">int</span>
+      <p>宣告一個「整數」變數，等於跟電腦借一格記憶體來放整數。可以一次宣告好幾個，也可以宣告時順便給值。</p>
+<pre class="code"><code class="language-cpp">int a, b, c;      // 一次借三格
+int sum = 10 + 5; // 借一格，順便放 15
+cout &lt;&lt; sum &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>15</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">double</span>
+      <p>宣告可以放小數的變數。把小數放進 int，小數會被丟掉。</p>
+<pre class="code"><code class="language-cpp">double price = 78.5;
+int whole = 78.5;
+cout &lt;&lt; price &lt;&lt; " " &lt;&lt; whole &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>78.5 78</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">cin &gt;&gt;</span>
+      <p>等你從鍵盤輸入，按 Enter 之後把值放進變數。可以一次讀好幾個，輸入時數字之間用空白或換行隔開。注意箭頭方向跟 cout 相反。</p>
+<pre class="code"><code class="language-cpp">int x, y;
+cin &gt;&gt; x &gt;&gt; y;   // 輸入：3 4
+cout &lt;&lt; x * y &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>12</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">static_cast&lt;型別&gt;(值)</span>
+      <p>把值<b>暫時</b>當成另一種型別來用，變數本身不會改變。角括號裡放要轉成的型別，圓括號裡放要轉的東西。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; static_cast&lt;double&gt;(7) / 2 &lt;&lt; endl;
+cout &lt;&lt; static_cast&lt;int&gt;(3.9) &lt;&lt; endl;
+cout &lt;&lt; static_cast&lt;char&gt;(65) &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>3.5</b>、<b>3</b>（直接切掉，不四捨五入）、<b>A</b>（65 是 A 的編號）</p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>踩過的坑</h3>
+    <ul>
+      <li><code>static_cast&lt;double&gt;(sum / 3)</code> 是錯的。括號裡會先做整數除法，小數已經丟掉了，轉換來不及。要寫成 <code>static_cast&lt;double&gt;(sum) / 3</code>。</li>
+      <li>在 vim 一般模式下直接貼上，開頭的 <code>#i</code> 被當成指令吃掉了。要先按 <code>i</code> 進入輸入模式再貼。縮排亂掉時，輸入 <code>gg=G</code> 可以整份重排。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l3">
+  <div class="lesson-head">
+    <p class="lesson-no">第 3 課 </p>
+    <h2>n++ 和 ++n</h2>
+    <p class="key">兩個都是讓 n 加 1，差別在<strong>先用再加，還是先加再用</strong>。看不懂時，把它拆成兩行普通程式就清楚了。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	int n = 3;
+	int result;
+
+	result = 2 * (n++);
+	cout &lt;&lt; "result = " &lt;&lt; result &lt;&lt; ", n = " &lt;&lt; n &lt;&lt; endl;
+
+	n = 3;
+	result = 2 * (++n);
+	cout &lt;&lt; "result = " &lt;&lt; result &lt;&lt; ", n = " &lt;&lt; n &lt;&lt; endl;
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">result = 6, n = 4
+result = 8, n = 4</pre>
+      <p class="pending">兩次跑完 n 都是 4。不同的是算式拿到的值：第一次拿到加之前的 3，第二次拿到加之後的 4。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>2 組</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">n++　和　++n</span>
+      <p>都是 n 加 1。從左往右讀：<code>n++</code> 先看到 n，所以<b>先用、後加</b>；<code>++n</code> 先看到 ++，所以<b>先加、後用</b>。</p>
+<pre class="code"><code class="language-cpp">result = 2 * (n++);
+// 等於
+result = 2 * n;
+n = n + 1;
+
+result = 2 * (++n);
+// 等於
+n = n + 1;
+result = 2 * n;</code></pre>
+      <p class="result">單獨一行寫 <code>n++;</code> 或 <code>++n;</code>，結果完全一樣，例如 for 迴圈的 <code>i++</code>。</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">n--　和　--n</span>
+      <p>規則跟 ++ 一樣，只是改成減 1。</p>
+<pre class="code"><code class="language-cpp">int m = 10;
+cout &lt;&lt; m-- &lt;&lt; endl;  // 先印 10，m 才變 9
+cout &lt;&lt; --m &lt;&lt; endl;  // m 先變 8，再印 8</code></pre>
+      <p class="result">輸出：<b>10</b>，然後 <b>8</b></p>
+    </article>
+  </div>
+
+  <details class="quiz">
+    <summary>小測驗：a、b、n 各是多少？（點開看詳解）</summary>
+<pre class="code"><code class="language-cpp">int n = 5;
+int a = n++ * 2;
+int b = ++n;</code></pre>
+    <p>答案：<b>a = 10，b = 7，n = 7</b>。訣竅是在每一行旁邊記下 n 現在是多少（這叫追蹤變數，trace）：</p>
+<pre class="code"><code class="language-cpp">int n = 5;         // n = 5
+int a = n++ * 2;   // a = 5 * 2 = 10，之後 n = 6
+int b = ++n;       // n 先從 6 變 7，b = 7</code></pre>
+  </details>
+
+  <aside class="trap">
+    <h3>踩過的坑</h3>
+    <ul>
+      <li>小測驗答 b = 6：忘了第二行跑完後 n 已經從 5 變成 6。</li>
+      <li>以為 <code>(n++)</code> 加了括號就會先加 1。括號只決定運算順序，<code>n++</code> 交出舊值的規則不會變。</li>
+      <li>第一次編譯時 <code>main()</code> 前面漏了 <code>int</code>，第 10 行少了分號。看錯誤訊息時，先看 <code>行:字</code> 那兩個數字。</li>
+      <li><code>n + (n++)</code> 這種寫法 沒有固定答案，不同編譯器可能算出不同結果。自己寫程式時不要在同一個算式裡又讀又改同一個變數。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l4">
+  <div class="lesson-head">
+    <p class="lesson-no">第 4 課 </p>
+    <h2>控制小數位數</h2>
+    <p class="key">題目要求「印到小數點後 2 位」時，用 <strong><code>cout.setf(ios::fixed)</code> 加上 <code>cout.precision(2)</code></strong>，兩行要一起寫。設定一次之後，後面所有的 cout 都會照這個格式。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	double pi = 3.14159265;
+	double avg = 125 / 3.0;
+
+	cout &lt;&lt; "before:" &lt;&lt; endl;
+	cout &lt;&lt; pi &lt;&lt; endl;
+	cout &lt;&lt; avg &lt;&lt; endl;
+
+	cout.setf(ios::fixed);
+	cout.precision(2);
+
+	cout &lt;&lt; "after:" &lt;&lt; endl;
+	cout &lt;&lt; pi &lt;&lt; endl;
+	cout &lt;&lt; avg &lt;&lt; endl;
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">before:
+3.14159
+41.6667
+after:
+3.14
+41.67</pre>
+      <p class="pending">before 是預設格式（全部最多 6 位數字）；after 設定了 fixed + precision(2)，小數點後只留 2 位。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>2 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">cout.setf(ios::fixed)</span>
+      <p>讓 cout 用一般的小數寫法（不會變成 <code>7.85e+01</code> 這種科學記號），而且讓 precision 的意思變成「小數點後幾位」。</p>
+<pre class="code"><code class="language-cpp">double price = 78.5;
+cout.setf(ios::fixed);
+cout &lt;&lt; price &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>78.500000</b>（還沒設定位數時，預設是小數點後 6 位）</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">cout.precision(n)</span>
+      <p>搭配 fixed 時，代表小數點後印 n 位。沒有 fixed 的話，意思會變成「全部只印 n 位數字」。</p>
+<pre class="code"><code class="language-cpp">double price = 78.5;
+cout.setf(ios::fixed);
+cout.precision(2);
+cout &lt;&lt; price &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>78.50</b></p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>要記住的差別</h3>
+    <ul>
+      <li>印出來的時候會<b>四捨五入</b>：41.666… 印成 <code>41.67</code>。但 <code>static_cast&lt;int&gt;(3.9)</code> 是<b>直接切掉</b>變 3。一個是「顯示格式」，一個是「真的換型別」，規則不一樣。</li>
+      <li>precision 只改變印出來的樣子，變數裡存的值沒變，avg 裡面還是 41.666…</li>
+      <li>沒有 fixed 時，<code>precision(2)</code> 代表「整個數字只留 2 位」，1234.5 會變成 <code>1.2e+03</code>。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l5">
+  <div class="lesson-head">
+    <p class="lesson-no">第 5 課 </p>
+    <h2>跳脫字元</h2>
+    <p class="key">有些字元沒辦法直接打進字串裡，例如雙引號（會被當成字串結束）、Tab、換行。這時候用<strong>反斜線 <code>\</code> 開頭的組合</strong>來表示，這種組合叫跳脫字元（escape sequence）。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	cout &lt;&lt; "name\tscore" &lt;&lt; endl;
+	cout &lt;&lt; "Amy\t90" &lt;&lt; endl;
+	cout &lt;&lt; "Bob\t85" &lt;&lt; endl;
+	cout &lt;&lt; "He said \"hi\"" &lt;&lt; endl;
+	cout &lt;&lt; "C:\\Users\\me" &lt;&lt; endl;
+	cout &lt;&lt; "line1\nline2" &lt;&lt; endl;
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">name    score
+Amy     90
+Bob     85
+He said "hi"
+C:\Users\me
+line1
+line2</pre>
+      <p class="pending">前三行的 <code>\t</code> 讓分數對齊成一欄。<code>\"</code> 印出雙引號，<code>\\</code> 印出一個反斜線，<code>\n</code> 在字串中間換行。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>4 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">\t</span>
+      <p>Tab。游標跳到下一個對齊位置（通常每 8 格一個），用來把資料排成一欄一欄。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "id\tname" &lt;&lt; endl;
+cout &lt;&lt; "1\tAmy" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：兩行的 <b>name</b> 和 <b>Amy</b> 會上下對齊</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">\"</span>
+      <p>在字串裡放一個雙引號。直接打 <code>"</code> 的話，C++ 會以為字串在那裡就結束了。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "say \"yes\"" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>say "yes"</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">\\</span>
+      <p>在字串裡放一個反斜線。因為反斜線本身被拿來當「跳脫」的開頭，要印它自己就得打兩個。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "a\\b" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>a\b</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">\n</span>
+      <p>換行。效果跟 <code>endl</code> 一樣，差別是 <code>\n</code> 可以直接寫在字串中間。</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "A\nB" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出兩行：<b>A</b>、<b>B</b></p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>要記住的錯誤</h3>
+    <ul>
+      <li>字串裡直接打雙引號：<code>cout &lt;&lt; "He said "hi"";</code>。C++ 看到第二個 <code>"</code> 就以為字串結束了，編譯器會說 <code>use of undeclared identifier 'hi'</code>。要寫成 <code>\"</code>。</li>
+      <li>要印反斜線本身時只打一個 <code>\</code>，會跟後面的字母組成跳脫字元。例如 <code>"C:\new"</code> 裡的 <code>\n</code> 會變成換行。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l6">
+  <div class="lesson-head">
+    <p class="lesson-no">第 6 課 </p>
+    <h2>複合指定 +=</h2>
+    <p class="key"><code>a += 5</code> 是 <code>a = a + 5</code> 的簡寫：<strong>把 a 拿出來算，算完存回 a</strong>。減、乘、除、餘數也都有同樣的寫法。第 2 章用迴圈累加總和時天天會用到。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	int a = 10;
+
+	a += 5;
+	cout &lt;&lt; a &lt;&lt; endl;
+	a -= 3;
+	cout &lt;&lt; a &lt;&lt; endl;
+	a *= 2;
+	cout &lt;&lt; a &lt;&lt; endl;
+	a /= 5;
+	cout &lt;&lt; a &lt;&lt; endl;
+	a %= 3;
+	cout &lt;&lt; a &lt;&lt; endl;
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">15
+12
+24
+4
+1</pre>
+      <p class="pending">追蹤：10 → +5 = 15 → −3 = 12 → ×2 = 24 → ÷5 = 4（整數除法，4.8 的小數丟掉）→ 4 除以 3 餘 1。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>2 組</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">+=　-=　*=　/=　%=</span>
+      <p>把變數自己拿來算，再存回去。最常見的用法是累加：先準備一個從 0 開始的總和，再一個一個加進去。</p>
+<pre class="code"><code class="language-cpp">int total = 0;
+total += 80;   // total = 0 + 80
+total += 90;   // total = 80 + 90
+cout &lt;&lt; total &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>170</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">// 註解　/* 註解 */</span>
+      <p>寫給人看的說明，編譯器會直接跳過。<code>//</code> 從那裡到行尾都是註解；<code>/* */</code> 可以包住好幾行。</p>
+<pre class="code"><code class="language-cpp">// 算三科總分
+int sum = 80 + 90 + 70;  /* 這裡也可以寫 */
+cout &lt;&lt; sum &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>240</b>（註解不會印出來）</p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>要記住的陷阱</h3>
+    <ul>
+      <li><code>a *= b + c</code> 是 <code>a = a * (b + c)</code>，右邊整段先算完才乘，不是 <code>a * b + c</code>。a=2、b=3、c=4 時答案是 14，不是 10。</li>
+      <li><code>a /= 5</code> 對 int 一樣是整數除法：24 / 5 得到 4，不是 4.8。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l7">
+  <div class="lesson-head">
+    <p class="lesson-no">第 7 課 </p>
+    <h2>實戰：秒數換算</h2>
+    <p class="key">綜合練習：<strong>只給題目，程式從頭自己寫</strong>。這題用到的指令全部學過，重點是 <code>/</code> 和 <code>%</code> 的搭配。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>題目</span></div>
+      <div class="pending" style="color: var(--ink); display: grid; gap: 10px;">
+        <p>輸入一個整數秒數，換算成「幾小時、幾分、幾秒」印出來。</p>
+        <p>輸出格式（照抄，包括空白）：</p>
+<pre class="term">seconds: <span class="in">3725</span>
+3725 seconds = 1 h 2 m 5 s</pre>
+        <p>寫完再用這兩組測試：<code>59</code> 應該得到 <code>0 h 0 m 59 s</code>；<code>86399</code> 應該得到 <code>23 h 59 m 59 s</code>。</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>程式</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	int x , a , b , c;
+	cout &lt;&lt; "seconds = ";
+	cin &gt;&gt;x;
+	a=(x/60)/60;
+	b=(x/60)-(a*60);
+	c=x%60;
+	cout&lt;&lt;a&lt;&lt;"h"&lt;&lt;b&lt;&lt;"m"&lt;&lt;c&lt;&lt;"s"&lt;&lt;endl;
+	return 0;
+}</code></pre>
+<pre class="term">seconds = <span class="in">3725</span>
+1h2m5s</pre>
+    </div>
+  </div>
+
+  <p class="key">計算方法跟提示不同，但是對的：先換成總分鐘（3725 / 60 = 62），再從 62 分裡拆出 1 小時、剩 2 分；秒數直接用 <code>x % 60</code>。三組測試的數字都算得對。</p>
+
+  <details class="quiz">
+    <summary>格式改成跟題目一樣的寫法（點開看）</summary>
+    <p>只要改兩行，空白都寫在雙引號裡面：</p>
+<pre class="code"><code class="language-cpp">cout &lt;&lt; "seconds: ";
+cout &lt;&lt; x &lt;&lt; " seconds = " &lt;&lt; a &lt;&lt; " h " &lt;&lt; b &lt;&lt; " m " &lt;&lt; c &lt;&lt; " s" &lt;&lt; endl;</code></pre>
+<pre class="term">seconds: <span class="in">86399</span>
+86399 seconds = 23 h 59 m 59 s</pre>
+  </details>
+
+  <aside class="trap">
+    <h3>踩過的坑</h3>
+    <ul>
+      <li><code>cin &lt;&lt; x</code> 箭頭方向寫反了，要寫 <code>cin &gt;&gt; x</code>。編譯器的訊息很長，但最開頭一行就寫了 <code>8:6</code>，直接去第 8 行找。</li>
+      <li>輸出格式要照題目寫。電腦自動比對輸出時，<b>多或少一個空白都算錯</b>，算得再對也拿不到分。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l8">
+  <div class="lesson-head">
+    <p class="lesson-no">第 2 章 · 第 8 課 </p>
+    <h2>條件判斷：if、比較、&amp;&amp; || !</h2>
+    <p class="key">if 後面的括號裡放一個「條件」，結果只有成立（true）或不成立（false）兩種。<strong>比較相等要用兩個等號 <code>==</code></strong>，一個等號 <code>=</code> 是把值存進變數。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	int x;
+	cout &lt;&lt; "x: ";
+	cin &gt;&gt; x;
+
+	if (x % 2 == 0)
+		cout &lt;&lt; x &lt;&lt; " is even" &lt;&lt; endl;
+	else
+		cout &lt;&lt; x &lt;&lt; " is odd" &lt;&lt; endl;
+
+	if (x &gt;= 1 &amp;&amp; x &lt;= 100)
+		cout &lt;&lt; "in 1~100" &lt;&lt; endl;
+
+	if (x &lt; 0 || x &gt; 1000)
+		cout &lt;&lt; "too small or too big" &lt;&lt; endl;
+
+	if (!(x == 7))
+		cout &lt;&lt; "not 7" &lt;&lt; endl;
+
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">x: <span class="in">7</span>
+7 is odd
+in 1~100</pre>
+      <p class="pending">輸入 7 時沒有印出 <code>not 7</code>：<code>x == 7</code> 成立，<code>!</code> 把它反過來變成不成立，所以那一行被跳過。<code>"not 7"</code> 只是要印的文字，條件是「x 不是 7」。</p>
+      <div class="panel-label"><span>小實驗：把最後一個 if 改成 x == 67</span></div>
+<pre class="term"><span class="note">⚠ code has warnings(可以執行,但建議看一下)</span>
+x: <span class="in">67</span>
+67 is odd
+in 1~100
+six seven</pre>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>5 組</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">if (條件) … else …</span>
+      <p>條件成立就做 if 後面那一句，不成立就做 else 後面那一句。else 可以不寫。後面只有<b>一句</b>時可以不加大括號；超過一句一定要用 <code>{ }</code> 包起來。</p>
+<pre class="code"><code class="language-cpp">int age = 20;
+if (age &gt;= 18)
+	cout &lt;&lt; "adult" &lt;&lt; endl;
+else
+	cout &lt;&lt; "child" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>adult</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">==　!=　&lt;　&gt;　&lt;=　&gt;=</span>
+      <p>比較運算子。<code>==</code> 等於、<code>!=</code> 不等於、<code>&lt;=</code> 小於或等於、<code>&gt;=</code> 大於或等於。</p>
+<pre class="code"><code class="language-cpp">int a = 3;
+if (a != 5)
+	cout &lt;&lt; "a is not 5" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>a is not 5</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">&amp;&amp;　（而且）</span>
+      <p>左右兩邊<b>都</b>成立，整個才成立。用來表示「在某個範圍之間」。</p>
+<pre class="code"><code class="language-cpp">int score = 85;
+if (score &gt;= 80 &amp;&amp; score &lt; 90)
+	cout &lt;&lt; "B" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>B</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">||　（或者）</span>
+      <p>左右兩邊<b>只要有一邊</b>成立，整個就成立。用來表示「超出範圍」。這個符號是兩條直線，在 Enter 上面那個鍵，要按 Shift。</p>
+<pre class="code"><code class="language-cpp">int day = 7;
+if (day == 6 || day == 7)
+	cout &lt;&lt; "weekend" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>weekend</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">!　（反過來）</span>
+      <p>把條件的結果反過來。<code>!(x == 7)</code> 的意思是「x 不是 7」，跟 <code>x != 7</code> 一樣。</p>
+<pre class="code"><code class="language-cpp">int x = 3;
+if (!(x &gt; 5))
+	cout &lt;&lt; "x is not bigger than 5" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>x is not bigger than 5</b></p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>要記住的陷阱</h3>
+    <ul>
+      <li><code>if (x = 5)</code> 少寫一個等號，意思變成「把 5 存進 x」，而且條件永遠成立。編譯器只會給警告，程式照樣能跑，所以很難發現。</li>
+      <li>數學的 <code>1 &lt; x &lt; 10</code> 不能直接照寫，要寫成 <code>x &gt; 1 &amp;&amp; x &lt; 10</code>。有些編譯器會直接報錯；有些（例如舊版 Dev-C++）只給警告，程式照跑，而且條件永遠成立。</li>
+      <li>寫成 <code>if ((x == 67))</code>，多了一層括號，出現黃色警告。<b>警告（黃）</b>是程式能跑、但編譯器覺得可疑；<b>錯誤（紅）</b>是根本編譯不過。兩層括號是「我故意用一個等號」的慣例寫法，所以編譯器懷疑你是不是想寫 <code>=</code>。改成 <code>if (x == 67)</code> 警告就會消失。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l9">
+  <div class="lesson-head">
+    <p class="lesson-no">第 2 章 · 第 9 課 </p>
+    <h2>switch：照值分路</h2>
+    <p class="key">要比較「一個變數等於哪個值」，而且選項很多時，用 switch 比一長串 else if 清楚。<strong>每個 case 結尾要寫 <code>break;</code></strong>，忘了寫就會一路往下做到下一個 case。這題故意少寫了一個。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式碼</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+	char grade;
+	cout &lt;&lt; "grade: ";
+	cin &gt;&gt; grade;
+
+	switch (grade)
+	{
+		case 'A':
+			cout &lt;&lt; "90~100" &lt;&lt; endl;
+		case 'B':
+			cout &lt;&lt; "80~89" &lt;&lt; endl;
+			break;
+		case 'C':
+			cout &lt;&lt; "70~79" &lt;&lt; endl;
+			break;
+		default:
+			cout &lt;&lt; "other" &lt;&lt; endl;
+			break;
+	}
+	return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">grade: <span class="in">91</span>
+other</pre>
+<pre class="term">grade: <span class="in">a</span>
+other</pre>
+      <p class="pending">輸入 91：grade 是 char，只讀進第一個字元 <code>'9'</code>，跟 A、B、C 都不符，跑到 default。輸入小寫 a：<code>'a'</code> 和 <code>'A'</code> 是不同字元，也跑到 default。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>4 組</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">char　和　'A'</span>
+      <p>char 變數只能放<b>一個字元</b>。字元用<b>單引號</b> <code>'A'</code>；雙引號 <code>"A"</code> 是字串，兩個不一樣。大寫 <code>'A'</code> 和小寫 <code>'a'</code> 也是不同的字元。</p>
+<pre class="code"><code class="language-cpp">char d = 'z';
+char c = 65;   // 65 是 A 的編號
+cout &lt;&lt; d &lt;&lt; endl;
+cout &lt;&lt; c &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>z</b>，然後 <b>A</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">switch (變數) { case 值: … }</span>
+      <p>看變數現在是哪個值，就跳到那個 case 開始往下做。case 後面只能放固定的值（整數或字元），不能放 <code>x &gt; 5</code> 這種範圍。</p>
+<pre class="code"><code class="language-cpp">int day = 3;
+switch (day)
+{
+	case 1:
+		cout &lt;&lt; "Mon" &lt;&lt; endl;
+		break;
+	case 3:
+		cout &lt;&lt; "Wed" &lt;&lt; endl;
+		break;
+}</code></pre>
+      <p class="result">輸出：<b>Wed</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">break;</span>
+      <p>立刻跳出整個 switch。case 只是「從哪裡開始做」的入口，不是「做到哪裡為止」，所以每個 case 最後都要寫 break，不然會繼續做下一個 case 的程式。</p>
+<pre class="code"><code class="language-cpp">case 1:
+	cout &lt;&lt; "one" &lt;&lt; endl;
+	break;    // 做完就離開</code></pre>
+      <p class="result">第 2 章學迴圈時，break 也可以用來跳出迴圈。</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">default:</span>
+      <p>上面所有 case 都不符合時，就做 default 這裡，作用跟 if 的最後一個 else 一樣。習慣上放在最後面。</p>
+<pre class="code"><code class="language-cpp">default:
+	cout &lt;&lt; "?" &lt;&lt; endl;
+	break;</code></pre>
+      <p class="result">day 是 1、3 以外的值時印出 <b>?</b></p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>踩過的坑</h3>
+    <ul>
+      <li>對 char 變數輸入 <code>91</code>：char 只放得下一個字元，cin 只讀走 <code>'9'</code>。要先看清楚變數的型別，才知道該輸入什麼。</li>
+      <li>大小寫不同就是不同字元，<code>'a'</code> 不會符合 <code>case 'A'</code>。</li>
+      <li>沒寫 break 時，輸入 A 會印出 <code>90~100</code> 和 <code>80~89</code> 兩行：程式從 case 'A' 進去，一路做到 case 'B' 的 break 才離開。</li>
+    </ul>
+  </aside>
+
+  <h3 class="cmds-title" id="l9-more">複習補充 <small>10/12 · 2 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">好幾個 case 疊在一起</span>
+      <p>沒寫 break 會往下穿透，這個特性也可以<b>故意拿來用</b>：讓好幾個值共用同一段程式。上面的 case 後面什麼都不寫，程式就會一路做到下面那段。</p>
+<pre class="code"><code class="language-cpp">char grade = 'a';
+switch (grade)
+{
+	case 'a':
+	case 'A':
+		cout &lt;&lt; "90~100" &lt;&lt; endl;
+		break;
+	default:
+		cout &lt;&lt; "other" &lt;&lt; endl;
+		break;
+}</code></pre>
+      <p class="result">輸出：<b>90~100</b>（輸入大寫 A 也是同樣的結果）</p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">switch 不能做的事</span>
+      <p>case 後面只能放<b>一個固定的值</b>（整數或字元）。範圍（例如分數 ≥ 90）要用 if，或用 <code>score / 10</code> 把範圍變成一個值；字串（例如 <code>"Amy"</code>）也不能拿來比對。</p>
+<pre class="code"><code class="language-cpp">int score = 87;
+switch (score / 10)   // 87 / 10 = 8
+{
+	case 9:
+		cout &lt;&lt; "A" &lt;&lt; endl;
+		break;
+	case 8:
+		cout &lt;&lt; "B" &lt;&lt; endl;
+		break;
+}</code></pre>
+      <p class="result">輸出：<b>B</b></p>
+    </article>
+  </div>
+
+  <div class="pending">練習：用「好幾個 case 疊在一起」的寫法，讓輸入小寫 <code>a</code>、<code>b</code>、<code>c</code> 也印出跟大寫一樣的結果。</div>
+</section><section class="lesson" id="l11">
+  <div class="lesson-head">
+    <p class="lesson-no">第 2 章 · 第 11 課 </p>
+    <h2>for 迴圈：九九乘法表</h2>
+    <p class="key"><code>for</code> 的括號裡固定三格，<strong>用兩個分號隔開：起點 ; 條件 ; 每次做完要做的事</strong>，順序不能換。迴圈裡再放一個迴圈叫巢狀迴圈：外層每走一步，內層就從頭完整跑一輪。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>第一版:一行一個(9x9_grid.cpp)</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+int main()
+{
+	int i=1, r;	
+	for(i=1;i&lt;10;i=i+1)
+	{
+		for(r=1;r&lt;10;r=r+1)
+		{
+			cout&lt;&lt;i&lt;&lt;&quot;x&quot;&lt;&lt;r&lt;&lt;&quot;=&quot;&lt;&lt;i*r&lt;&lt;endl;
+		}
+		cout&lt;&lt;&quot;\n&quot;;
+	}
+	return 0;
+
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果(共 81 行)</span></div>
+<pre class="term">1x1=1
+1x2=2
+1x3=3
+<span class="note">…(中間省略)</span>
+1x9=9
+
+2x1=2
+2x2=4
+<span class="note">…(中間省略)</span>
+9x9=81
+</pre>
+      <p class="pending">外層 <code>i</code> 是 1 時，內層 <code>r</code> 從 1 跑到 9；外層換成 2，內層又從 1 開始。第 12 行的 <code>cout&lt;&lt;"\n";</code> 放在內層迴圈的外面，所以每組 9 行之間空一行。</p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>第二版:九宮格(9x9.cpp)</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+using namespace std;
+int main()
+{
+	int i,r,g;	
+	for(g=1;g&lt;=9;g=g+3)
+	{
+		for(r=1;r&lt;10;r=r+1)
+		{
+			
+			for(i=g;i&lt;g+3;i=i+1)
+			{
+				cout&lt;&lt;i&lt;&lt;&quot;x&quot;&lt;&lt;r&lt;&lt;&quot;=&quot;&lt;&lt;i*r&lt;&lt;&quot;\t&quot;;
+			}
+			cout&lt;&lt;&quot;\n&quot;;
+		}
+		if(g&lt;7)
+			cout&lt;&lt;&quot;\n&quot;;
+	}
+	return 0;
+
+
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果</span></div>
+<pre class="term">1x1=1	2x1=2	3x1=3
+1x2=2	2x2=4	3x2=6
+1x3=3	2x3=6	3x3=9
+1x4=4	2x4=8	3x4=12
+1x5=5	2x5=10	3x5=15
+1x6=6	2x6=12	3x6=18
+1x7=7	2x7=14	3x7=21
+1x8=8	2x8=16	3x8=24
+1x9=9	2x9=18	3x9=27
+
+4x1=4	5x1=5	6x1=6
+4x2=8	5x2=10	6x2=12
+4x3=12	5x3=15	6x3=18
+4x4=16	5x4=20	6x4=24
+4x5=20	5x5=25	6x5=30
+4x6=24	5x6=30	6x6=36
+4x7=28	5x7=35	6x7=42
+4x8=32	5x8=40	6x8=48
+4x9=36	5x9=45	6x9=54
+
+7x1=7	8x1=8	9x1=9
+7x2=14	8x2=16	9x2=18
+7x3=21	8x3=24	9x3=27
+7x4=28	8x4=32	9x4=36
+7x5=35	8x5=40	9x5=45
+7x6=42	8x6=48	9x6=54
+7x7=49	8x7=56	9x7=63
+7x8=56	8x8=64	9x8=72
+7x9=63	8x9=72	9x9=81</pre>
+      <p class="pending">螢幕只能由上往下、由左往右印，所以第一行要一次印出 1、2、3 三格。三層迴圈由外到內：<code>g</code> 是哪一排（1、4、7，每次加 3），<code>r</code> 是往下第幾行，<code>i</code> 是同一行從左到右的 3 項。<code>if(g&lt;7)</code> 讓最後一排下面不再多空一行。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>2 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">for (起點; 條件; 每次做完要做的事)</span>
+      <p>順序：起點只做一次 → 檢查條件，成立就做大括號裡的程式 → 做第三格 → 回去檢查條件……條件不成立就離開。三格之間一定是<b>分號</b>。</p>
+<pre class="code"><code class="language-cpp">for (int k = 1; k &lt; 4; k = k + 1)
+{
+	cout &lt;&lt; "k = " &lt;&lt; k &lt;&lt; endl;
+}</code></pre>
+      <p class="result">輸出三行：<b>k = 1</b>、<b>k = 2</b>、<b>k = 3</b></p>
+    </article>
+    <article class="cmd">
+      <span class="cmd-name">巢狀迴圈</span>
+      <p>迴圈裡面再放一個迴圈。外層每走一步，內層就從頭完整跑一輪。內層的起點寫在內層自己的第一格，才會每一輪都重新從頭開始。</p>
+<pre class="code"><code class="language-cpp">for (int a = 1; a &lt;= 2; a++)
+	for (int b = 1; b &lt;= 3; b++)
+		cout &lt;&lt; a &lt;&lt; b &lt;&lt; " ";</code></pre>
+      <p class="result">輸出：<b>11 12 13 21 22 23</b></p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>踩過的坑</h3>
+    <ul>
+      <li>三格用逗號隔開：<code>for(r=1,r=r+1,r&lt;10)</code>。編譯器說 <code>expected ';' in 'for' statement specifier</code>，就是「這裡要分號」。</li>
+      <li>第二、三格放反：<code>for(r=1;r=r+1;r&lt;10)</code>。條件那格的 <code>r=r+1</code> 是賦值，每次都算出 2、3、4……不是 0 就算「成立」，所以<b>永遠停不下來</b>，而且連 1x1 都跳過了。</li>
+      <li>九宮格每排只該印 3 項，條件卻寫 <code>i&lt;10</code>，一路印到 9。要跟著 <code>g</code> 變：<code>i&lt;g+3</code>。</li>
+      <li><code>g</code> 迴圈放在 <code>r</code> 迴圈裡面，結果 1x1、4x1、7x1 交錯印在一起。<b>哪一層在外面，決定了印出來的順序</b>。</li>
+      <li>想寫「g 是 1 或 4」寫成 <code>if(g=1,4)</code>：一個等號會把 g 改成 1，逗號後面的 4 永遠成立，又變成停不下來。改成 <code>if(g&lt;7)</code>。</li>
+    </ul>
+  </aside>
+</section><section class="lesson" id="l12">
+  <div class="lesson-head">
+    <p class="lesson-no">第 2 章 · 第 12 課 </p>
+    <h2>else if：把數線切成好幾段</h2>
+    <p class="key">同一個變數要依範圍分成好幾種算法時，用 <code>if … else if … else</code> 串起來。<strong>由上往下檢查，第一個成立的做完就離開整串</strong>，後面的條件連看都不看。最後的 <code>else</code> 接住「上面全部不成立」的情況。</p>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <div class="panel-label"><span>程式</span></div>
+<pre class="code"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+using namespace std;
+
+int main()
+{
+	int x ;
+	cout &lt;&lt; "x=" ;
+	cin &gt;&gt; x ;
+
+	if(x&gt;-1 &amp;&amp; x&lt;3)
+	{
+		cout &lt;&lt; x+5 &lt;&lt; endl;
+	}
+	else if (x &gt;= 3 &amp;&amp; x &lt; 8)
+	{
+	cout &lt;&lt; x * x+7 &lt;&lt; endl;
+	}
+	else if (x &gt;= 8)
+	{
+		cout &lt;&lt; x * x -x + 7 &lt;&lt; endl;
+	}
+	else
+	{
+		cout &lt;&lt; "error" &lt;&lt; endl;
+	}
+return 0;
+}</code></pre>
+    </div>
+    <div class="panel">
+      <div class="panel-label"><span>執行結果（每次輸入一個數字）</span></div>
+<pre class="term">x=<span class="in">-1</span>
+error
+x=<span class="in">0</span>
+5
+x=<span class="in">2</span>
+7
+x=<span class="in">3</span>
+16
+x=<span class="in">7</span>
+56
+x=<span class="in">8</span>
+63
+x=<span class="in">10</span>
+97</pre>
+      <p class="pending">程式在算這個分段函數：0 ≤ x &lt; 3 時 x + 5；3 ≤ x &lt; 8 時 x² + 7；x ≥ 8 時 x² − x + 7；負數印 error。邊界 2→3、7→8 都切對了。</p>
+    </div>
+  </div>
+
+  <h3 class="cmds-title">第一次遇到的指令 <small>1 個</small></h3>
+  <div class="cmds">
+    <article class="cmd">
+      <span class="cmd-name">else if (條件)</span>
+      <p>接在 if 後面：上面的條件<b>不成立</b>才會來檢查這一個。可以接很多個，最後可以再放一個 <code>else</code>。跟連寫好幾個獨立的 <code>if</code> 不同，<code>else if</code> 保證整串最多只做一段。</p>
+<pre class="code"><code class="language-cpp">int t = 28;
+if (t &gt;= 30)
+	cout &lt;&lt; "hot" &lt;&lt; endl;
+else if (t &gt;= 20)
+	cout &lt;&lt; "warm" &lt;&lt; endl;
+else
+	cout &lt;&lt; "cold" &lt;&lt; endl;</code></pre>
+      <p class="result">輸出：<b>warm</b>（28 ≥ 30 不成立，往下；28 ≥ 20 成立，印完就離開）</p>
+    </article>
+  </div>
+
+  <details class="quiz">
+    <summary>可以寫得更短嗎？（點開看）</summary>
+    <p>因為 else if 是由上往下，<b>先把負數擋掉</b>，後面的條件就只要寫上限：</p>
+<pre class="code"><code class="language-cpp">if (x &lt; 0)
+	cout &lt;&lt; "error" &lt;&lt; endl;
+else if (x &lt; 3)
+	cout &lt;&lt; x + 5 &lt;&lt; endl;
+else if (x &lt; 8)
+	cout &lt;&lt; x * x + 7 &lt;&lt; endl;
+else
+	cout &lt;&lt; x * x - x + 7 &lt;&lt; endl;</code></pre>
+    <p>上面的寫法不能直接把 <code>x &gt;= 3 &amp;&amp;</code> 刪掉：error 放在最後，-1 會先碰到 <code>x &lt; 8</code> 而成立，算出 8。順序改了，條件才能跟著變短。</p>
+  </details>
+
+  <aside class="trap">
+    <h3>可以順手改的地方</h3>
+    <ul>
+      <li><code>x&gt;-1</code> 對整數來說就是 <code>x &gt;= 0</code>，後者比較好讀，也跟題目的寫法一致。如果 x 改成 double，<code>-0.5</code> 也會被 <code>x&gt;-1</code> 放進來，就不對了。</li>
+      <li><code>#include &lt;cmath&gt;</code> 這支程式用不到（x² 是自己寫 <code>x * x</code>），刪掉也能跑。</li>
+      <li>第二段的 cout 和最後的 <code>return 0;</code> 沒有縮排。在 vim 一般模式輸入 <code>gg=G</code> 可以整份重排。</li>
+    </ul>
+  </aside>
+</section><p style="margin-top:3em;font-size:.85em;opacity:.7">個人學習筆記，由 AI 協助整理，可能有錯，請以課本和老師的說明為準。歡迎個人學習使用。</p></main></body></html>

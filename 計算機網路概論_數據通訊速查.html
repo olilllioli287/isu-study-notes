@@ -1,0 +1,223 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>計算機網路概論：數據通訊速查</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><style>
+/* Layout: 跟 C++ 自學筆記同一本筆記本 — 淡格線紙面,改用青綠墨水。每個主題一頁:題目卡(選項、答案、解說)+ 踩坑提醒 */
+:root {
+  --paper: #f4f6f3;
+  --grid: rgba(31, 111, 106, 0.07);
+  --ink: #1b2628;
+  --muted: #586668;
+  --rule: #d6ddd9;
+  --card: #ffffff;
+  --accent: #1f6f6a;
+  --accent-soft: #dff0ec;
+  --trap: #a8442a;
+  --trap-soft: #f8e9e3;
+  --done: #2f7a4d;
+  --done-soft: #e2f1e7;
+  --later: #8a6a12;
+  --later-soft: #f6eed6;
+  --term-bg: #161c1d;
+  --term-fg: #d4e0cf;
+  --term-dim: #7f8c86;
+  --code-bg: #fbfbf8;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131819; --grid: rgba(110, 200, 190, 0.06); --ink: #e2e8e7; --muted: #98a6a5;
+    --rule: #2a3334; --card: #1a2122; --accent: #6fc7bd; --accent-soft: #1d3634;
+    --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+    --later: #e2c06b; --later-soft: #352d17;
+    --term-bg: #0c1011; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #161c1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131819; --grid: rgba(110, 200, 190, 0.06); --ink: #e2e8e7; --muted: #98a6a5;
+  --rule: #2a3334; --card: #1a2122; --accent: #6fc7bd; --accent-soft: #1d3634;
+  --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+  --later: #e2c06b; --later-soft: #352d17;
+  --term-bg: #0c1011; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #161c1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 頁首 ---------- */
+.masthead { display: grid; gap: 12px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.masthead h1 { font-size: clamp(32px, 6vw, 52px); font-weight: 900; letter-spacing: -0.01em; }
+.masthead h1 span { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.masthead .lede { color: var(--muted); max-width: 62ch; }
+
+.progress { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink); text-decoration: none;
+}
+.chip.done { border-color: transparent; background: var(--done-soft); color: var(--done); }
+.chip.later { border-color: transparent; background: var(--later-soft); color: var(--later); }
+.chip.next { color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.toggle {
+  font-family: var(--font-body); font-size: 14px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  border-radius: 6px; padding: 6px 14px;
+}
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+.toolbar small { color: var(--muted); font-size: 13px; }
+
+/* ---------- 速查 ---------- */
+.index { margin-top: 36px; display: grid; gap: 16px; }
+.index h2, .topic-head h2 { font-size: 24px; font-weight: 900; }
+.index .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td code { font-size: 14px; color: var(--accent); white-space: nowrap; }
+td a { font-size: 13px; white-space: nowrap; }
+
+/* 2 的次方尺 */
+.ruler-wrap { overflow-x: auto; }
+.ruler { display: grid; grid-template-columns: auto repeat(8, minmax(56px, 1fr)); min-width: 560px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); font-variant-numeric: tabular-nums; }
+.ruler > div { padding: 8px 10px; border-bottom: 1px solid var(--rule); border-left: 1px solid var(--rule); font-family: var(--font-mono); font-size: 14px; text-align: center; }
+.ruler > div:nth-child(9n+1) { border-left: 0; text-align: left; font-family: var(--font-body); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; background: var(--paper); }
+.ruler > div:nth-last-child(-n+9) { border-bottom: 0; }
+.ruler .big { color: var(--accent); font-weight: 600; }
+
+/* ---------- 主題 ---------- */
+.topic { margin-top: 64px; display: grid; gap: 20px; scroll-margin-top: 16px; }
+.topic-head { display: grid; gap: 8px; }
+.topic-no { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.key { font-size: 17px; max-width: 68ch; }
+.key strong { background: linear-gradient(transparent 60%, var(--accent-soft) 60%); font-weight: 700; }
+
+.qs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; }
+.q { min-width: 0; display: grid; gap: 12px; padding: 16px 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
+.q.wide { grid-column: 1 / -1; }
+.q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.status { font-family: var(--font-body); font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--done-soft); color: var(--done); }
+.status.self { background: var(--accent-soft); color: var(--accent); }
+.status.unsure { background: var(--later-soft); color: var(--later); }
+.status.miss { background: var(--trap-soft); color: var(--trap); }
+.opts li.picked { text-decoration: line-through; text-decoration-color: var(--trap); color: var(--muted); }
+body.practice .q:not(.shown) .opts li.picked { text-decoration: none; color: inherit; }
+.q-text { font-size: 17px; font-weight: 700; }
+
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.opts li { display: flex; gap: 10px; align-items: baseline; padding: 4px 10px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.opts li b { font-family: var(--font-mono); font-weight: 400; color: var(--muted); min-width: 1.4em; }
+.opts li.right { background: var(--done-soft); color: var(--done); font-weight: 700; }
+.opts li.right::after { content: "✓"; margin-left: auto; }
+.fill { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.fill span { color: var(--muted); font-size: 14px; }
+.fill code { font-size: 18px; font-weight: 600; color: var(--done); background: var(--done-soft); padding: 2px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+
+.why { display: grid; gap: 8px; font-size: 15px; }
+.why ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.why code { font-size: 14px; color: var(--accent); }
+.term { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: 6px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 14px; line-height: 1.7; }
+.term .dim { color: var(--term-dim); }
+.term .hi { color: #9cc4ff; }
+.bits { overflow-x: auto; }
+.bits table { min-width: 0; width: auto; font-family: var(--font-mono); font-size: 14px; border: 1px solid var(--rule); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.bits th, .bits td { text-align: center; padding: 6px 10px; border-left: 1px solid var(--rule); }
+.bits th:first-child, .bits td:first-child { border-left: 0; }
+.bits td.one { color: var(--accent); font-weight: 600; }
+
+.reveal-btn { display: none; justify-self: start; font-family: var(--font-body); font-size: 13px; cursor: pointer; border: 1px solid var(--rule); background: var(--card); color: var(--accent); border-radius: 4px; padding: 3px 12px; }
+
+/* 練習模式:遮住答案 */
+body.practice .q:not(.shown) .opts li.right { background: none; color: inherit; font-weight: inherit; }
+body.practice .q:not(.shown) .opts li.right::after { content: none; }
+body.practice .q:not(.shown) .answer,
+body.practice .q:not(.shown) .why { display: none; }
+body.practice .q:not(.shown) .reveal-btn { display: inline-block; }
+
+/* 踩坑 / 待學 */
+.trap { display: grid; gap: 8px; padding: 14px 18px; background: var(--trap-soft); border-radius: 6px; }
+.trap h3 { font-size: 15px; color: var(--trap); }
+.trap ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.trap code { font-size: 14px; }
+.pending { display: grid; gap: 6px; padding: 14px 18px; border: 1px dashed var(--later); border-radius: 6px; background: var(--later-soft); }
+.pending h3 { font-size: 15px; color: var(--later); }
+
+.extra-title { font-size: 17px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+.extra-title small { font-weight: 400; font-size: 13px; color: var(--muted); }
+
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style><style>@media print{pre,code,pre code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible!important}pre,tr,li,figure,.card,.cmd,.sym,.pair,.trap,article{break-inside:avoid}h1,h2,h3,h4{break-after:avoid}details::details-content{content-visibility:visible;display:block;height:auto}}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 16px"><h1>計算機網路概論：數據通訊速查</h1><p>把規則整理成一張表，快速複習用。</p><section class="index" id="index">
+  <div>
+    <h2>速查表</h2>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>要記的</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td>時序同步</td><td>收方要知道「什麼時候讀一個位元」。做法：另拉一條<b>時脈訊號</b>；或把時脈混進資料（如曼徹斯特編碼），靠<b>電位變化</b>判斷，不是靠相同電位</td></tr>
+        <tr><td>基線漂移 baseline wandering</td><td>收方用訊號<b>平均值</b>當 0/1 的門檻；一長串相同位元把平均值拉偏，之後就判斷錯。長串相同位元，解法都是讓訊號常常跳（如曼徹斯特編碼）</td></tr>
+        <tr><td>直流成分 DC component</td><td>訊號的<b>平均電壓不為 0</b>（一直偏向正或負）。變壓器、電容這類只過交流的元件會把它擋掉，造成失真。長串相同位元 → 直流成分大 → 基線漂移</td></tr>
+        <tr><td>依電位分類</td><td><b>單極</b> Unipolar：0 和 +V（只用一邊）。<b>極性</b> Polar：+V 和 −V。<b>雙極</b> Bipolar：0、+V、−V，1 輪流正負（AMI）。<b>多階</b> Multilevel：很多階電位（PAM-5、2B1Q）</td></tr>
+        <tr><td>乙太網路用的線路編碼</td><td>10BASE-T（10 Mbps）→ <b>曼徹斯特</b>；100BASE-TX → 4B/5B + MLT-3；1000BASE-T → PAM-5；Token Ring → 差動式曼徹斯特。速度越快，編碼越省</td></tr>
+        <tr><td>曼徹斯特 vs 差動式曼徹斯特</td><td>兩者每個位元<b>中間都一定跳</b>（用來同步）。曼徹斯特看中間<b>往哪跳</b>（低→高 = 1）；差動式看<b>開頭有沒有跳</b>：有跳 = 0、沒跳 = 1</td></tr>
+        <tr><td>曼徹斯特優缺點</td><td>優點：自我同步、沒有直流成分、連續 0/1 都會跳。<b>缺點：鮑率 = 位元率 × 2，要兩倍頻寬</b>（10 Mbps 線上要跳 20 M 次/秒）</td></tr>
+        <tr><td>4B/5B 區塊編碼</td><td>每 4 位元資料換成 5 位元碼（挑不會連續太多 0 的碼）。要多送 5/4 倍：100 Mbps → <b>125 Mbps</b>。曼徹斯特要 2 倍（200），所以 4B/5B 比較省</td></tr>
+        <tr><td>NRZ-I</td><td>遇到 <b>1 就翻轉</b>電位，遇到 0 不動。所以連續的 1 會一直跳，<b>連續的 0 完全不跳</b>（同步問題還在）。4B/5B 就是來補這個洞：挑不會連續太多 0 的碼</td></tr>
+        <tr><td>光纖優缺點</td><td>優點：頻寬大、不受電磁干擾、難竊聽（安全性高）、衰減小傳得遠、輕。缺點：<b>安裝架設難</b>（要專門熔接、不能折太彎）、成本高</td></tr>
+        <tr><td>單模 / 多模光纖</td><td>單模：核心細、一條光路、<b>長距離</b>。多模：核心粗、多條光路、<b>短距離</b>、便宜。材質玻璃或塑膠。<b>不能折 90 度</b>（光會漏出去、玻璃會斷）</td></tr>
+        <tr><td>光纖構造</td><td>中間<b>軸芯</b>（core）折射率<b>高</b>，外層<b>被覆層</b>（cladding）折射率<b>低</b>，光才會在交界全反射、關在軸芯裡跑</td></tr>
+        <tr><td>電磁波特性（無線）</td><td>以<b>光速</b>前進（光本身就是電磁波）；頻率越高傳越短、越怕障礙物；2.4 GHz 是公用 ISM 頻帶（Wi-Fi、藍牙、微波爐）。以音速前進的是聲波</td></tr>
+        <tr><td>各媒介傳什麼</td><td>銅線（雙絞線、同軸電纜）傳<b>電流</b>；光纖傳<b>光</b>；無線（Wi-Fi、微波、衛星）傳<b>電磁波</b></td></tr>
+        <tr><td>雙絞線 Cat 等級</td><td>數字越大頻寬越大：Cat 3（16 MHz）&lt; Cat 5（100）≤ Cat 5e（100，干擾更少，可跑 1 Gbps）&lt; Cat 6（250）&lt; Cat 6a（500）。e = enhanced 加強版。<b>10 Gbps 跑滿 100 公尺要 Cat 6A</b>（Cat 6 只到約 55 公尺）</td></tr>
+        <tr><td>雙絞線為什麼要絞</td><td><b>降低電磁干擾</b>：兩條線輪流靠近干擾源，雜訊在兩條上幾乎一樣，收方看兩條的「差」就抵消掉；也減少線對之間的串音</td></tr>
+        <tr><td>UTP vs STP</td><td>雙絞線分兩種：<b>UTP</b> 無遮蔽（便宜、軟、最普及）；<b>STP</b> 有金屬遮蔽層（Shielded，抗干擾強、較貴較硬，用在工廠等干擾大的地方）</td></tr>
+        <tr><td>區域網路的有線介質</td><td>三種：<b>雙絞線、同軸電纜、光纖</b>。USB、RS-232 是電腦接周邊的介面，不是網路傳輸介質。RG-58 是細同軸電纜的型號</td></tr>
+        <tr><td>同軸電纜為何被淘汰</td><td>匯流排拓樸（全部接同一條線）一處壞全段斷；線粗硬難施工；成本高。<b>不是</b>因為頻寬小或不能傳數位（它頻寬其實不小，第四台、Cable 上網還在用）</td></tr>
+        <tr><td>怎麼選網路線</td><td>怕干擾、要傳遠 → <b>光纖</b>；省錢、好施工 → <b>UTP 雙絞線</b>（約 100 公尺內）。電話線（Cat 3）太慢，不是網路線的選項</td></tr>
+        <tr><td>載波 carrier</td><td>寬頻傳輸用一個<b>正弦波</b>當載具，把資料「調變」上去，這個波叫載波。基頻（baseband）則是直接送 0/1 的方波，不用載波</td></tr>
+        <tr><td>調變器 / 數據機</td><td>做調變的是<b>調變器</b>（modulator），收方還原的是解調器（demodulator），兩個合在一起叫數據機 <b>modem</b>（mo + dem）。集線器 hub 是區域網路接線用的，跟調變無關</td></tr>
+        <tr><td>兩種傳輸方式</td><td>只有<b>基頻</b>（baseband）和<b>寬頻</b>（broadband）。窄頻、低頻、高頻都不是傳輸方式的分類</td></tr>
+        <tr><td>位元率 = 鮑率 × 每次幾位元</td><td>鮑率（baud）= 每秒換幾次訊號。M 種訊號狀態 → 每次 log₂M 位元。16-QAM → 4 位元，1000 baud × 4 = <b>4000 bps</b></td></tr>
+        <tr><td>AM / FM / PM</td><td>看第一個字母（AM → 振幅、FM → 頻率）：<b>A</b>mplitude 振幅（波的高度）、<b>F</b>requency 頻率（波的疏密）、<b>P</b>hase 相位（波從哪裡起跳）。QAM = 振幅 + 相位一起改</td></tr>
+        <tr><td>寬頻調變 vs 基頻編碼</td><td>寬頻（有載波）= <b>調變</b>：AM、FM、PM、QAM、PSK。基頻（直接送方波）= <b>線路編碼</b>：曼徹斯特、4B/5B、MLT-3。名字有「調變」或「…K / …M」的是寬頻，有「編碼」的是基頻</td></tr>
+        <tr><td>QPSK 幾個位元</td><td>Q = Quadrature 四，PSK = 相位鍵移。4 種相位 = 2² → 每個訊號 <b>2 位元</b>。BPSK（B = Binary）2 種 → 1 位元；8PSK → 3 位元</td></tr>
+        <tr><td>QAM vs PSK（高階）</td><td>PSK 只改相位，點全擠在一個圓上；QAM 振幅 + 相位一起改，點鋪成方格，<b>點距較大、較不怕雜訊</b>，所以 16 點以上多用 QAM</td></tr>
+        <tr><td>QAM = PSK + ASK</td><td>數位版名稱：ASK 振幅鍵移（≈ AM）、FSK 頻率鍵移（≈ FM）、PSK 相位鍵移（≈ PM）。QAM 同時改振幅和相位 → <b>PSK + ASK</b>，不改頻率</td></tr>
+        <tr><td>頻寬的單位</td><td><b>訊號頻寬</b>（類比，頻率範圍有多寬）→ <b>Hz</b>。數位的「頻寬」其實是傳輸速率 → bps。題目有「訊號」就選 Hz。Cat 等級的 MHz 就是訊號頻寬</td></tr>
+        <tr><td>奈奎斯特定理</td><td><b>無雜訊</b>通道最大位元率 = <b>2 × 頻寬 × log₂(電位數)</b>。3000 Hz、2 種電位 → 2 × 3000 × 1 = 6000 bps。有雜訊時用夏農定理</td></tr>
+        <tr><td>單工 / 半雙工 / 全雙工</td><td>單工：只能單向（廣播、電視）。半雙工：雙向但要輪流（對講機）。全雙工：雙向同時（電話）</td></tr>
+        <tr><td>常見類比訊號頻寬</td><td><b>電話 4 kHz &lt; AM 10 kHz &lt; FM 200 kHz &lt; 類比電視 6 MHz</b>。內容越豐富（只有人聲 → 音樂 → 高音質 → 畫面）頻寬越大</td></tr>
+        <tr><td>多工 multiplexing</td><td>一條線同時傳多路資料。四種：分時 TDM（輪流用時間）、分頻 FDM（各用一個頻率）、分波長 WDM（光纖上各用一種顏色）、分碼 CDM（各用一組密碼）。<b>沒有「分域多工」</b></td></tr>
+        <tr><td>分時多工 TDM</td><td>切<b>時間</b>成「時槽」（time slot），用戶輪流用。分同步（固定分配，沒資料也空著）和非同步（統計式，有資料才給）。切<b>頻寬</b>的是 FDM</td></tr>
+        <tr><td>分頻多工 FDM</td><td>把一個大頻寬<b>切成多個較窄的頻寬</b>，每路一段、同時傳（廣播、第四台）。FM 一台約 200 kHz，類比電視一台約 6 MHz（電視比較寬）</td></tr>
+        <tr><td>多工 vs 多重存取</td><td>多工：<b>一台多工器集中</b>把多路併成一路。多重存取：<b>分散各地的用戶</b>自己照規則共用媒介（手機基地台、Wi-Fi）。一樣有分時、分頻、分碼：TDMA、FDMA、CDMA</td></tr>
+        <tr><td>數位化</td><td>類比（連續）→ 取樣 → 數位（不連續的數字），這個過程叫<b>數位化</b>。反過來數位 → 類比叫 D/A 轉換</td></tr>
+        <tr><td>數位 vs 類比的定義</td><td>數位：<b>可數</b>的元素、有<b>最小分階單位</b>、兩個元素之間<b>沒有</b>其他值。類比：連續、不可數、兩點之間有無限多種可能</td></tr>
+        <tr><td>類比還是數位的例子</td><td>看<b>輸出是不是一格一格的數字</b>：電子錶、耳溫槍（顯示 36.5）→ 數位。FM / AM 廣播（連續的電波）、指針錶、水銀溫度計 → 類比</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section><p style="margin-top:3em;font-size:.85em;opacity:.7">個人學習筆記，由 AI 協助整理，可能有錯，請以課本和老師的說明為準。歡迎個人學習使用。</p></main></body></html>

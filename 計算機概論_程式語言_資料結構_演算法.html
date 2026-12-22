@@ -1,0 +1,664 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>計算機概論：程式語言、資料結構、演算法</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#4a4f57,#a9bdb1);
+--acc:light-dark(#00a862,#2fd18a);--accd:light-dark(#00804a,#5be0a4);--mist:light-dark(#eafaf2,#0f2219);
+--card:light-dark(#ffffff,#0b1a12);--line:light-dark(#d5e4db,#24402f);--warn:light-dark(#b4231a,#ff8a7a);--warnbg:light-dark(#fdeeec,#2a1310);
+--hi:light-dark(#fff3b0,#4a3f0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans TC",sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,36px);margin:0 0 6px}
+h3{font-size:21px;margin:34px 0 8px}
+p{margin:8px 0}
+a{color:var(--accd)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:var(--acc);color:#04140c;padding:40px 0 34px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+header p{font-size:17px}
+header .note{background:#ffffffcc;color:#0b0b10;border-radius:10px;padding:12px 14px;font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px 18px;max-width:1040px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;font-size:15px;min-height:40px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--mist)}
+.scroll{overflow-x:auto}
+section{padding:42px 0;border-bottom:1px solid var(--line)}
+section.band{background:var(--mist)}
+.lead{font-size:17px;color:var(--mut);max-width:70ch}
+.plain{border-left:4px solid var(--acc);padding:6px 14px;background:var(--mist);border-radius:0 8px 8px 0;margin:10px 0}
+.band .plain{background:var(--card)}
+.must{border:2px solid var(--acc);border-radius:10px;padding:10px 14px;margin:12px 0}
+.must b:first-child{color:var(--accd)}
+.must ul{margin:4px 0;padding-left:20px}
+.trap{background:var(--warnbg);border-radius:10px;padding:10px 14px;margin:12px 0}
+.trap b:first-child{color:var(--warn)}
+mark{background:var(--hi);color:inherit;padding:0 2px;border-radius:3px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--mist)}
+.band th{background:var(--card)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band code{background:var(--card)}
+pre{overflow-x:auto;background:var(--mist);padding:12px;border-radius:8px;font-size:14px;line-height:1.5}
+figure{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font-family:"Noto Sans TC",sans-serif;font-size:15px}
+svg .s{font-size:13px;fill:var(--mut)}
+svg .b{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+svg .a{fill:var(--acc);stroke:var(--ink);stroke-width:1.5}
+svg .m{fill:var(--mist);stroke:var(--ink);stroke-width:1.5}
+svg .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .al{stroke:var(--accd);stroke-width:2.4;fill:none}
+svg .w{fill:var(--warn)}
+svg .at{fill:#04140c;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.cheat div{background:var(--card);border-radius:12px;padding:14px 16px;border-top:5px solid var(--acc)}
+.cheat h3{margin:0 0 6px;font-size:18px}
+.cheat ul{margin:0;padding-left:18px;font-size:15px}
+.steps{display:grid;gap:6px;margin:10px 0}
+.row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.row span{display:inline-flex;min-width:38px;height:36px;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--card)}
+.row span.d{background:var(--acc);color:#04140c;font-weight:700}
+.row span.p{background:var(--hi)}
+.row em{font-style:normal;font-size:14px;color:var(--mut);margin-left:6px}
+.gantt{margin:6px 0 14px}
+.gantt .bar{display:flex;height:38px;border-radius:6px;overflow:hidden;border:1.5px solid var(--ink)}
+.gantt .bar div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-right:1.5px solid var(--ink);color:#04140c}
+.gantt .bar div:last-child{border-right:0}
+.P1{background:#7fdcb0}.P2{background:#ffd27a}.P3{background:#a9c8ff}
+.gantt .lab{font-size:14px;color:var(--mut);margin-bottom:3px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:500;min-height:28px}
+details[open] summary{margin-bottom:6px}
+.q ol{padding-left:22px}
+.q li{margin:10px 0}
+footer{padding:30px 0 50px;color:var(--mut);font-size:14px}
+@media(max-width:760px){header .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><style>@media print{pre,code,pre code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible!important}pre,tr,li,figure,.card,.cmd,.sym,.pair,.trap,article{break-inside:avoid}h1,h2,h3,h4{break-after:avoid}details::details-content{content-visibility:visible;display:block;height:auto}}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 16px"><h1>計算機概論：程式語言、資料結構、演算法</h1><p>先用白話講懂，再看圖，最後是要記的句子和容易錯的地方。文末有練習題。</p><section id="quick" class="band"><div class="wrap">
+<h2>十分鐘速查</h2>
+<p class="lead">想快速複習，只看這一區就好。每一條在下面都有完整的解釋和圖。</p>
+<div class="cheat">
+<div><h3>第 9 章 程式語言</h3><ul>
+<li>組合語言要用<b>組譯器</b>轉成機器語言；高階語言要先<b>編譯</b>才能執行</li>
+<li>第一個高階語言是 FORTRAN（1957，IBM）；C 是 1972 年貝爾實驗室為了寫 UNIX 做的</li>
+<li>指標存的是<b>位址</b>；用指標有兩個理由：效率，以及事先不知道資料有多大</li>
+<li>傳值：函數拿到副本，改不到原本的變數。傳址：函數拿到位址，改得到</li>
+<li>while 先判斷再做；do while 先做再判斷，所以至少做一次</li>
+<li>for 括號裡有三段：初始值、條件、每圈結束後執行的式子</li>
+</ul></div>
+<div><h3>第 10 章 資料結構</h3><ul>
+<li>一維陣列：<code>位址 = start + 註標 × 每格大小</code></li>
+<li>C 是<b>以列為主</b>（row major），FORTRAN 是<b>以欄為主</b>（column major）</li>
+<li>鏈結串列不能直接跳到第 n 個（不能隨機讀取），null 代表串列結束</li>
+<li>堆疊：後進先出（LIFO），空的時候 top = −1</li>
+<li>佇列：先進先出（FIFO），put 動 rear，get 動 front</li>
+<li>環狀佇列：空 = front 等於 rear；滿 = (rear+1) % N 等於 front；N 格最多只能放 N−1 個</li>
+<li>走訪順序：前序「父左右」、中序「左父右」、後序「左右父」</li>
+</ul></div>
+<div><h3>第 11 章 演算法</h3><ul>
+<li>n 個數找最大：n−1 次比較</li>
+<li>同時找最大和最小（兩兩比較）：3n/2 − 2 次</li>
+<li>同時找最大和第二大（兩兩比較）：n + log₂n − 2 次</li>
+<li>選擇排序要比較 n(n−1)/2 次，跟 n² 成正比；快速排序平均跟 n log₂n 成正比</li>
+<li>二元搜尋：數列必須先排好序，最多約 log₂n 次；2³⁰ 個數最多 31 次</li>
+<li>動態規劃的 programming 是「列表」的意思，三部分：遞迴關係、列表運算、路徑迴溯</li>
+<li>NP-Complete：目前都沒有有效率的精確解法，只要其中一個找到，全部都有</li>
+</ul></div>
+<div><h3>第 4 章 CPU 排班</h3><ul>
+<li>FCFS：先到先做</li>
+<li>SJF：最短的工作先做，平均等待時間最短</li>
+<li>Priority：優先權數字小的先做</li>
+<li>RR：輪流做，每次最多做一個時間片段，沒做完就排回隊尾</li>
+<li>大家都在時間 0 抵達時：等待時間 = 完成時間 − 所需時間</li>
+</ul></div>
+</div>
+</div></section><section id="ch9"><div class="wrap">
+<h2>第 9 章　程式語言</h2>
+<p class="lead">這章講的是「怎麼用電腦聽得懂的方式下指令」，從最底層的 0 和 1，一路到 C 和 Python。</p>
+
+<h3>9-1　機器語言、組合語言、高階語言</h3>
+<div class="plain">CPU 其實只看得懂 0 和 1。一直寫 0 和 1 太痛苦，所以人們先發明了用英文縮寫代替的組合語言，後來又發明了更接近人話的高階語言。不管用哪一種寫，最後都得翻譯回 0 和 1，CPU 才能執行。</div>
+<figure>
+<svg viewBox="0 0 760 200" role="img" aria-label="翻譯流程：高階語言經過編譯器、組合語言經過組譯器，最後都變成機器語言給 CPU 執行">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<rect x="10" y="20" width="200" height="60" rx="10" class="b"/><text x="24" y="46">高階語言</text><text x="24" y="68" class="s">C、Python…好讀、可攜</text>
+<rect x="10" y="115" width="200" height="60" rx="10" class="b"/><text x="24" y="141">組合語言（低階）</text><text x="24" y="163" class="s">ADD、MOV…助憶符</text>
+<rect x="290" y="20" width="160" height="60" rx="10" class="m"/><text x="306" y="56">編譯器 compile</text>
+<rect x="290" y="115" width="160" height="60" rx="10" class="m"/><text x="306" y="151">組譯器 assembler</text>
+<rect x="530" y="65" width="210" height="70" rx="10" class="a"/><text x="546" y="95" class="at">機器語言</text><text x="546" y="119" class="at" style="font-weight:400">只有 0 和 1 → CPU</text>
+<path d="M210 50h78M210 145h78M450 50q50 0 78 40M450 145q50 0 78 -35" class="ln" marker-end="url(#ar)"/>
+</svg>
+<figcaption>例子：機器語言的 01011010，寫成組合語言就是 ADD。</figcaption>
+</figure>
+<div class="must"><b>要背</b><ul>
+<li>組合語言又叫<b>低階語言</b>，可讀性很低，而且每種 CPU 各有自己的組合語言</li>
+<li>組合語言要經過<b>組譯器（assembler）</b>，高階語言要經過<b>編譯（compile）</b></li>
+<li>高階語言的優點：<b>可讀性</b>（readability）高、<b>可攜性</b>（portability）高</li>
+</ul></div>
+
+<h3>9-2　各種程式語言</h3>
+<div class="plain">這一段要背的是「哪個語言、哪一年、用來做什麼」。看到用途，要能說出是哪個語言。</div>
+<table class="stack">
+<thead><tr><th>語言</th><th>年份／誰做的</th><th>關鍵字（看到這個就想到它）</th></tr></thead>
+<tbody>
+<tr><td><b>FORTRAN</b></td><td>1957，IBM</td><td><mark>第一個高階語言</mark>，科學計算、數學式</td></tr>
+<tr><td><b>LISP</b></td><td>1958，MIT 的 McCarthy</td><td>符號運算、<mark>人工智慧</mark>、直譯</td></tr>
+<tr><td><b>COBOL</b></td><td>1959，CODASYL</td><td><mark>商業</mark>資料處理，銀行到現在還在用</td></tr>
+<tr><td><b>BASIC</b></td><td>1964</td><td>初學者用、簡單；後來有 Visual BASIC</td></tr>
+<tr><td><b>PASCAL</b></td><td>1971</td><td>結構化、<mark>適合教學</mark>，名字來自數學家 Pascal</td></tr>
+<tr><td><b>C</b></td><td>1972，AT&amp;T 貝爾實驗室</td><td>為了寫 <mark>UNIX</mark>，能直接控制硬體</td></tr>
+<tr><td><b>PROLOG</b></td><td>1972，法國</td><td><mark>邏輯</mark>程式設計、專家系統、AI</td></tr>
+<tr><td><b>ADA</b></td><td>1980 年代，美國國防部</td><td>想做成最強的語言，結果太複雜；名字紀念第一位程式設計師 Ada</td></tr>
+<tr><td><b>C++</b></td><td>在 C 上加物件導向</td><td>物件導向、封裝；C 可以看成 C++ 的子集合</td></tr>
+<tr><td><b>Python</b></td><td>Guido van Rossum</td><td>開源、好學、可讀性高</td></tr>
+<tr><td><b>Java</b></td><td>—</td><td><mark>跨平台</mark>、企業網路程式、行動裝置</td></tr>
+<tr><td><b>Swift</b></td><td>2014</td><td>iPhone 用，取代 Objective-C</td></tr>
+<tr><td><b>Kotlin</b></td><td>2011</td><td>Android 用，沒有 Java 的專利問題</td></tr>
+</tbody></table>
+<p><b>封裝</b>（encapsulation）：C++ 的類別（class）把資料和函數包在一起。<code>public</code> 是類別外面也能用，<code>private</code> 只有類別裡面能用。</p>
+
+<h3>9-3　資料型態</h3>
+<div class="plain">宣告型態，就是先告訴電腦「這個變數要放什麼東西」。電腦會依型態保留夠大的記憶體，編譯器也能幫你檢查有沒有用錯，例如把字元拿去乘 100。</div>
+<table class="stack">
+<thead><tr><th>C 的型態</th><th>大小</th><th>範圍</th></tr></thead>
+<tbody>
+<tr><td>char</td><td>8 bits</td><td>ASCII 字元</td></tr>
+<tr><td>short int</td><td>16 bits</td><td>−32768 ～ 32767</td></tr>
+<tr><td>int、long int</td><td>32 bits</td><td>−2147483648 ～ 2147483647</td></tr>
+<tr><td>float</td><td>32 bits</td><td>3.4E−38 ～ 3.4E+38</td></tr>
+<tr><td>double</td><td>64 bits</td><td>1.7E−308 ～ 1.7E+308</td></tr>
+</tbody></table>
+<div class="must"><b>要背</b>　宣告型態有兩個好處：一是決定要保留多少記憶體，二是讓編譯器能檢查變數有沒有被用錯。</div>
+
+<h3>9-4　陣列和結構</h3>
+<div class="two">
+<figure>
+<svg viewBox="0 0 360 120" role="img" aria-label="陣列 score，註標從 0 開始">
+<text x="10" y="22">陣列 score（同一種型態排成一排）</text>
+<g id="arr">
+<rect x="10" y="40" width="64" height="44" class="b"/><rect x="74" y="40" width="64" height="44" class="b"/><rect x="138" y="40" width="64" height="44" class="b"/><rect x="202" y="40" width="64" height="44" class="b"/><rect x="266" y="40" width="64" height="44" class="a"/>
+</g>
+<text x="32" y="68">80</text><text x="96" y="68">70</text><text x="160" y="68">60</text><text x="224" y="68">90</text><text x="288" y="68" class="at">95</text>
+<text x="14" y="104" class="s">score[0]</text><text x="78" y="104" class="s">[1]</text><text x="142" y="104" class="s">[2]</text><text x="206" y="104" class="s">[3]</text><text x="270" y="104" class="s">[4]</text>
+</svg>
+<figcaption>C 的註標從 0 開始，所以學號 5 號的成績是 score[4]。</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 360 120" role="img" aria-label="結構 student 有 name、major、year 三個欄位">
+<text x="10" y="22">結構 x（不同型態打包成一包）</text>
+<rect x="10" y="40" width="120" height="44" class="b"/><rect x="130" y="40" width="130" height="44" class="b"/><rect x="260" y="40" width="80" height="44" class="a"/>
+<text x="24" y="68">"John"</text><text x="144" y="68">"Computer"</text><text x="286" y="68" class="at">3</text>
+<text x="14" y="104" class="s">x.name</text><text x="134" y="104" class="s">x.major</text><text x="264" y="104" class="s">x.year</text>
+</svg>
+<figcaption>用小數點取出欄位：x.name、x.major、x.year。</figcaption>
+</figure>
+</div>
+<div class="must"><b>要背</b>　陣列裡放的是<b>同一種型態</b>的資料；結構是把<b>相關的資料</b>聚成一個單元，型態可以不同。</div>
+
+<h3>9-5　指標和鏈結串列</h3>
+<div class="plain">指標本身也是一個變數，只是它存的不是資料，而是「資料放在哪」，也就是位址。這就像你不必把整箱行李搬著走，只要記住寄物櫃的號碼。</div>
+<figure>
+<svg viewBox="0 0 720 170" role="img" aria-label="指標 p 存著 c 的位址 0x1004，所以 p 指向 c">
+<text x="20" y="24" class="s">位址 0x1300</text>
+<rect x="20" y="34" width="180" height="56" class="m"/><text x="34" y="68">p = 0x1004</text>
+<text x="20" y="114">int *p;　p = &amp;c;</text>
+<text x="470" y="24" class="s">位址 0x1004（4 bytes）</text>
+<rect x="470" y="34" width="180" height="56" class="a"/><text x="530" y="68" class="at">c = 123</text>
+<text x="470" y="114">int c;　c = 123;</text>
+<path d="M200 62H466" class="al" marker-end="url(#ar)"/>
+<text x="270" y="52" class="s">「p 指向 c」</text>
+<text x="20" y="150" class="s">&amp;c 是「c 的位址」；*p 是「p 指到的那格裡面的值」，也就是 123</text>
+</svg>
+</figure>
+<p>為什麼不直接處理資料，要透過指標？有兩個理由：</p>
+<ol>
+<li><b>效率</b>：指標的大小是固定的。排序很大的結構時，只要搬指標，不用搬整個結構。</li>
+<li><b>事先不知道資料有多少</b>：陣列宣告 100 格卻只來 10 人，就浪費 90 格；宣告 50 格卻來 60 人，又不夠放。改用鏈結串列，來一筆就接一個節點。</li>
+</ol>
+
+<h3>9-6　流程圖和 if</h3>
+<div class="two">
+<figure>
+<svg viewBox="0 0 340 300" role="img" aria-label="if else 流程圖：菱形判斷 i 大於 0，是就 x 設為 10，否就 y 設為 5">
+<circle cx="170" cy="20" r="10" class="b"/>
+<path d="M170 30v24" class="ln" marker-end="url(#ar)"/>
+<polygon points="170,58 250,108 170,158 90,108" class="a"/><text x="146" y="114" class="at">i &gt; 0 ?</text>
+<path d="M90 108H50v60" class="ln" marker-end="url(#ar)"/><text x="54" y="100" class="s">是</text>
+<path d="M250 108h40v60" class="ln" marker-end="url(#ar)"/><text x="262" y="100" class="s">否</text>
+<rect x="10" y="172" width="90" height="44" class="b"/><text x="22" y="200">x = 10</text>
+<rect x="240" y="172" width="90" height="44" class="b"/><text x="256" y="200">y = 5</text>
+<path d="M55 216v40h105M285 216v40H182" class="ln"/>
+<circle cx="170" cy="266" r="10" class="b"/>
+</svg>
+<figcaption>菱形 = 決策（判斷），長方框 = 計算，小圓圈 = 開始和結束。</figcaption>
+</figure>
+<div>
+<pre>// C：每個敘述以分號結尾
+if (i &gt; 0)
+    x = 10;
+else
+    y = 5;
+
+# Python：冒號加縮排（預設 4 格）
+if i &gt; 0:
+    x = 10
+else:
+    y = 5</pre>
+<p>沒有寫 else 時，條件不成立就什麼都不做，直接結束。</p>
+<p><b>巢狀 if</b> 是 if 裡面再放 if。例如外層判斷 i &gt; 0，內層再判斷 a &gt; b：兩個都成立才 x = 10；i &gt; 0 成立但 a 不大於 b，才會 y = 5。</p>
+</div>
+</div>
+
+<h3>9-7　迴圈</h3>
+<div class="two">
+<figure>
+<svg viewBox="0 0 330 230" role="img" aria-label="while 先判斷再做；do while 先做再判斷">
+<text x="20" y="22" style="font-weight:700">while：先判斷</text>
+<polygon points="80,40 140,70 80,100 20,70" class="a"/><text x="62" y="76" class="at">條件?</text>
+<rect x="30" y="130" width="100" height="40" class="b"/><text x="52" y="156">做事</text>
+<path d="M80 100v28" class="ln" marker-end="url(#ar)"/><path d="M30 150H8V70h10" class="ln" marker-end="url(#ar)"/>
+<path d="M140 70h20" class="ln"/><text x="144" y="62" class="s">否→離開</text>
+<text x="190" y="22" style="font-weight:700">do while：先做</text>
+<rect x="200" y="40" width="100" height="40" class="b"/><text x="222" y="66">做事</text>
+<polygon points="250,110 310,140 250,170 190,140" class="a"/><text x="232" y="146" class="at">條件?</text>
+<path d="M250 80v28" class="ln" marker-end="url(#ar)"/><path d="M310 140h14V60h-22" class="ln" marker-end="url(#ar)"/>
+<text x="216" y="200" class="s">是→回去再做</text><text x="216" y="220" class="s">否→離開</text>
+</svg>
+<figcaption>do while 一定會先做一次，while 則有可能一次都不做。</figcaption>
+</figure>
+<div>
+<pre>// C 的 for：三段用分號隔開
+for (i = 1; i &lt; 6; i++)
+//   ①初始值 ②條件  ③每圈結束後做
+    x = x + i;
+
+# Python
+for i in range(1, 6):   # 1,2,3,4,5（不含 6）
+    x = x + i</pre>
+<p>上面兩段都是算 1 加到 5。知道要跑幾次，通常用 for；不確定要跑幾次、要看條件決定，就用 while。</p>
+</div>
+</div>
+
+<h3>9-8　函數（程序）</h3>
+<div class="plain">函數就是把一段程式包起來，取一個名字。之後要用的時候，叫它的名字就會執行。</div>
+<p>定義一個函數要有四樣東西：<b>名稱、本體、正式參數、回傳型態</b>。有回傳值的叫函數，例如 <code>int square(int x)</code>；沒有回傳值的，C 用 <code>void</code> 表示。</p>
+
+<h3>9-9　傳值和傳址</h3>
+<div class="plain">傳值，像是把作業<b>影印一份</b>給同學。他在影本上怎麼塗改，你的原稿都不會變。傳址，像是告訴他你的<b>置物櫃號碼</b>。他照號碼打開櫃子去改，改到的就是你本人的東西。</div>
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="傳值時 swap 只換到副本；傳址時透過指標換到 a 和 b 本身">
+<text x="20" y="24" style="font-weight:700">傳值 swap(a, b)：交換失敗</text>
+<rect x="20" y="40" width="70" height="44" class="b"/><text x="34" y="68">a=1</text>
+<rect x="100" y="40" width="70" height="44" class="b"/><text x="114" y="68">b=2</text>
+<text x="20" y="104" class="s">main 裡的 a、b</text>
+<path d="M55 84v40M135 84v40" class="ln" marker-end="url(#ar)"/><text x="150" y="112" class="s">複製值</text>
+<rect x="20" y="130" width="70" height="44" class="m"/><text x="34" y="158">x=2</text>
+<rect x="100" y="130" width="70" height="44" class="m"/><text x="114" y="158">y=1</text>
+<text x="20" y="194" class="s">函數裡的副本換了</text>
+<text x="20" y="220" class="w" style="font-weight:700">回到 main，a 還是 1、b 還是 2</text>
+
+<text x="400" y="24" style="font-weight:700">傳址 swap(&amp;a, &amp;b)：交換成功</text>
+<rect x="400" y="40" width="70" height="44" class="a"/><text x="412" y="68" class="at">a=2</text>
+<rect x="480" y="40" width="70" height="44" class="a"/><text x="492" y="68" class="at">b=1</text>
+<text x="400" y="104" class="s">main 裡的 a、b</text>
+<rect x="400" y="130" width="70" height="44" class="m"/><text x="412" y="158">x=&amp;a</text>
+<rect x="480" y="130" width="70" height="44" class="m"/><text x="492" y="158">y=&amp;b</text>
+<path d="M435 130V88M515 130V88" class="al" marker-end="url(#ar)"/>
+<text x="560" y="150" class="s">指標指回本人</text>
+<text x="400" y="220" style="font-weight:700;fill:var(--accd)">透過 *x、*y 改，a、b 真的被交換</text>
+</svg>
+</figure>
+<pre>void swap(int *x, int *y) {   // 傳址版本
+    int t = *x;  *x = *y;  *y = t;
+}
+swap(&amp;a, &amp;b);                // 呼叫時傳「位址」</pre>
+<div class="must"><b>要背</b><ul>
+<li>傳值（pass by value）：最常見、最方便，但<b>改不到真實參數</b>。實際參數可以是運算式，例如 5+3，會先算出 8 再傳進去</li>
+<li>傳址（pass by reference）：傳記憶體位址，正式參數和真實參數指到同一塊記憶體，所以<b>改得到</b></li>
+<li><b>正式參數</b>是定義函數時寫的參數，<b>真實參數</b>是呼叫時實際給的</li>
+<li><b>局部變數</b>定義在函數裡，只有那個函數能用；<b>全域變數</b>定義在最外面，所有函數都能用</li>
+</ul></div>
+</div></section><section id="ch10" class="band"><div class="wrap">
+<h2>第 10 章　資料結構</h2>
+<p class="lead">記憶體就是一長排編了號的格子。資料結構要決定的，是資料怎麼排在這些格子裡，以及可以對它做哪些操作，目的是讓程式跑得更快。</p>
+
+<h3>10-1　一維陣列的位址</h3>
+<div class="plain">陣列的格子大小都一樣，而且緊緊相連，所以不用一格一格找，用乘法就能直接算出第幾格在哪裡。</div>
+<figure>
+<svg viewBox="0 0 640 110" role="img" aria-label="整數陣列每格 4 bytes，score[2] 在 start+8">
+<rect x="20" y="20" width="110" height="44" class="b"/><rect x="130" y="20" width="110" height="44" class="b"/><rect x="240" y="20" width="110" height="44" class="a"/><rect x="350" y="20" width="110" height="44" class="b"/><rect x="460" y="20" width="110" height="44" class="b"/>
+<text x="60" y="48">80</text><text x="170" y="48">70</text><text x="282" y="48" class="at">60</text><text x="390" y="48">90</text><text x="500" y="48">95</text>
+<text x="22" y="84" class="s">start</text><text x="132" y="84" class="s">start+4</text><text x="242" y="84" class="s" style="font-weight:700;fill:var(--accd)">start+8</text><text x="352" y="84" class="s">start+12</text><text x="462" y="84" class="s">start+16</text>
+<text x="22" y="104" class="s">[0]</text><text x="132" y="104" class="s">[1]</text><text x="242" y="104" class="s">[2]</text><text x="352" y="104" class="s">[3]</text><text x="462" y="104" class="s">[4]</text>
+</svg>
+<figcaption>位址 = start + 註標 × 每格大小。int 一格 4 bytes，所以 score[2] = start + 2×4 = start+8。</figcaption>
+</figure>
+<p>陣列的<b>邏輯順序</b>和<b>實體順序</b>相同：註標小的，在記憶體裡也排在前面。</p>
+
+<h3>10-2　二維陣列：以列為主和以欄為主</h3>
+<div class="plain">表格有兩個方向，但記憶體只有一長條。所以要先決定：一列一列排（以列為主），還是一欄一欄排（以欄為主）。</div>
+<figure>
+<svg viewBox="0 0 720 300" role="img" aria-label="2 列 5 欄的陣列分別用以列為主和以欄為主排成一條">
+<text x="20" y="22" style="font-weight:700">scores[2][5]：第 0 列是數學，第 1 列是英文</text>
+<g>
+<rect x="20" y="36" width="56" height="36" class="b"/><rect x="76" y="36" width="56" height="36" class="b"/><rect x="132" y="36" width="56" height="36" class="b"/><rect x="188" y="36" width="56" height="36" class="b"/><rect x="244" y="36" width="56" height="36" class="b"/>
+<rect x="20" y="72" width="56" height="36" class="b"/><rect x="76" y="72" width="56" height="36" class="b"/><rect x="132" y="72" width="56" height="36" class="b"/><rect x="188" y="72" width="56" height="36" class="a"/><rect x="244" y="72" width="56" height="36" class="b"/>
+<text x="34" y="60" class="s">0,0</text><text x="90" y="60" class="s">0,1</text><text x="146" y="60" class="s">0,2</text><text x="202" y="60" class="s">0,3</text><text x="258" y="60" class="s">0,4</text>
+<text x="34" y="96" class="s">1,0</text><text x="90" y="96" class="s">1,1</text><text x="146" y="96" class="s">1,2</text><text x="202" y="96" class="at" style="font-size:13px">1,3</text><text x="258" y="96" class="s">1,4</text>
+</g>
+<text x="330" y="60" class="s">要找 scores[1][3]</text><text x="330" y="80" class="s">（第 1 列、第 3 欄）</text>
+<text x="20" y="150" style="font-weight:700">以列為主（C）：一列排完才換下一列</text>
+<g font-size="12">
+<rect x="20" y="160" width="64" height="32" class="b"/><rect x="84" y="160" width="64" height="32" class="b"/><rect x="148" y="160" width="64" height="32" class="b"/><rect x="212" y="160" width="64" height="32" class="b"/><rect x="276" y="160" width="64" height="32" class="b"/><rect x="340" y="160" width="64" height="32" class="b"/><rect x="404" y="160" width="64" height="32" class="b"/><rect x="468" y="160" width="64" height="32" class="b"/><rect x="532" y="160" width="64" height="32" class="a"/><rect x="596" y="160" width="64" height="32" class="b"/>
+</g>
+<text x="34" y="182" class="s">0,0</text><text x="98" y="182" class="s">0,1</text><text x="162" y="182" class="s">0,2</text><text x="226" y="182" class="s">0,3</text><text x="290" y="182" class="s">0,4</text><text x="354" y="182" class="s">1,0</text><text x="418" y="182" class="s">1,1</text><text x="482" y="182" class="s">1,2</text><text x="546" y="182" class="at" style="font-size:13px">1,3</text><text x="610" y="182" class="s">1,4</text>
+<text x="532" y="210" class="s">第 8 格 → start+32</text>
+<text x="20" y="240" style="font-weight:700">以欄為主（FORTRAN）：一欄排完才換下一欄</text>
+<rect x="20" y="250" width="64" height="32" class="b"/><rect x="84" y="250" width="64" height="32" class="b"/><rect x="148" y="250" width="64" height="32" class="b"/><rect x="212" y="250" width="64" height="32" class="b"/><rect x="276" y="250" width="64" height="32" class="b"/><rect x="340" y="250" width="64" height="32" class="b"/><rect x="404" y="250" width="64" height="32" class="b"/><rect x="468" y="250" width="64" height="32" class="a"/><rect x="532" y="250" width="64" height="32" class="b"/><rect x="596" y="250" width="64" height="32" class="b"/>
+<text x="34" y="272" class="s">0,0</text><text x="98" y="272" class="s">1,0</text><text x="162" y="272" class="s">0,1</text><text x="226" y="272" class="s">1,1</text><text x="290" y="272" class="s">0,2</text><text x="354" y="272" class="s">1,2</text><text x="418" y="272" class="s">0,3</text><text x="482" y="272" class="at" style="font-size:13px">1,3</text><text x="546" y="272" class="s">0,4</text><text x="610" y="272" class="s">1,4</text>
+</svg>
+<figcaption>以欄為主時，scores[1][3] 是第 7 格（從 0 數起），位址是 start+28。</figcaption>
+</figure>
+<table class="stack">
+<thead><tr><th>方式</th><th>公式（R 列 C 欄、每格 s bytes）</th><th>scores[1][3]</th></tr></thead>
+<tbody>
+<tr><td>以列為主（C）</td><td>start + (列 × C + 欄) × s</td><td>(1×5+3)×4 = <b>start+32</b></td></tr>
+<tr><td>以欄為主（FORTRAN）</td><td>start + (欄 × R + 列) × s</td><td>(3×2+1)×4 = <b>start+28</b></td></tr>
+</tbody></table>
+<div class="trap"><b>容易錯</b>　以列為主時要乘「一列有幾格」（欄數 C）；以欄為主時要乘「一欄有幾格」（列數 R）。先畫出排成一條的樣子再數，最不會算錯。</div>
+
+<h3>10-3　鏈結串列</h3>
+<div class="plain">把資料裝進一個一個節點，每個節點都記著「下一個節點在哪」，就像尋寶遊戲裡，每張紙條都寫著下一張藏在哪。好處是要多少就接多少；壞處是不能直接跳到第 n 個，只能從頭一個一個順著走。</div>
+<figure>
+<svg viewBox="0 0 760 200" role="img" aria-label="鏈結串列在最前面插入 7 的四個步驟">
+<text x="20" y="22" style="font-weight:700">插入前</text>
+<text x="20" y="62">front</text><path d="M64 57h30" class="ln" marker-end="url(#ar)"/>
+<rect x="98" y="38" width="56" height="38" class="b"/><rect x="154" y="38" width="30" height="38" class="m"/><text x="118" y="63">3</text>
+<path d="M170 57h40" class="ln" marker-end="url(#ar)"/>
+<rect x="214" y="38" width="56" height="38" class="b"/><rect x="270" y="38" width="30" height="38" class="m"/><text x="234" y="63">5</text>
+<path d="M286 57h40" class="ln" marker-end="url(#ar)"/><text x="332" y="63">… → null</text>
+<text x="20" y="122" style="font-weight:700">insert(front, 7) 之後</text>
+<text x="20" y="162">front</text><path d="M64 157h30" class="al" marker-end="url(#ar)"/>
+<rect x="98" y="138" width="56" height="38" class="a"/><rect x="154" y="138" width="30" height="38" class="m"/><text x="118" y="163" class="at">7</text>
+<path d="M170 157h40" class="al" marker-end="url(#ar)"/>
+<rect x="214" y="138" width="56" height="38" class="b"/><rect x="270" y="138" width="30" height="38" class="m"/><text x="234" y="163">3</text>
+<path d="M286 157h40" class="ln" marker-end="url(#ar)"/>
+<rect x="330" y="138" width="56" height="38" class="b"/><rect x="386" y="138" width="30" height="38" class="m"/><text x="350" y="163">5</text>
+<path d="M402 157h40" class="ln" marker-end="url(#ar)"/><text x="448" y="163">… → null</text>
+<text x="470" y="40" class="s">① malloc 建一個新節點，用 temp 指著</text>
+<text x="470" y="62" class="s">② temp 的 data 填 7</text>
+<text x="470" y="84" class="s">③ temp 的 next 指向原本第一個（3）</text>
+<text x="470" y="106" class="s">④ front 改成指向 temp</text>
+</svg>
+<figcaption>每個節點分兩格：左邊是 data（資料），右邊是 next（指向下一個節點的指標）。</figcaption>
+</figure>
+<table class="stack">
+<thead><tr><th></th><th>陣列</th><th>鏈結串列</th></tr></thead>
+<tbody>
+<tr><td>大小</td><td>要事先宣告</td><td>可以隨時增加或減少</td></tr>
+<tr><td>找第 n 個</td><td>用公式直接算出位置（隨機讀取）</td><td>要從頭一個一個走（不能隨機讀取）</td></tr>
+<tr><td>邏輯順序和實體順序</td><td>一樣</td><td><b>不一定</b>一樣，malloc 給的位址哪裡都有可能</td></tr>
+<tr><td>缺點</td><td>浪費空間或空間不夠</td><td>每個節點比較占空間，程式容易寫錯</td></tr>
+</tbody></table>
+<p>null 是<b>空指標</b>，用來表示串列到這裡結束。要取出節點的資料，寫成 <code>front-&gt;data</code>，或 <code>(*front).data</code>。</p>
+
+<h3>10-4　堆疊 stack：後進先出</h3>
+<div class="two">
+<figure>
+<svg viewBox="0 0 300 260" role="img" aria-label="堆疊像網球桶，1 號在最下面，5 號在最上面，top 指著 5">
+<path d="M60 30v200h140V30" class="ln" style="stroke-width:3"/>
+<rect x="66" y="186" width="128" height="38" class="b"/><text x="120" y="211">1</text>
+<rect x="66" y="146" width="128" height="38" class="b"/><text x="120" y="171">2</text>
+<rect x="66" y="106" width="128" height="38" class="b"/><text x="120" y="131">3</text>
+<rect x="66" y="66" width="128" height="38" class="b"/><text x="120" y="91">4</text>
+<rect x="66" y="26" width="128" height="38" class="a"/><text x="120" y="51" class="at">5</text>
+<text x="210" y="50">← top = 4</text>
+<text x="10" y="252" class="s">push 1,2,3,4,5 → pop 的順序是 5,4,3,2,1</text>
+</svg>
+</figure>
+<div>
+<p>就像一個只有上面有開口的網球桶，<b>最後放進去的最先拿出來</b>（LIFO，Last In First Out）。</p>
+<ul>
+<li>用一個整數 <b>top</b> 記住最上面那一格的註標，一開始設成 <b>−1</b>，代表堆疊是空的</li>
+<li><b>push</b>（放進去）：先把 top 加 1，再把資料放進 top 那一格</li>
+<li><b>pop</b>（拿出來）：取出 top 那一格的資料，再把 top 減 1</li>
+</ul>
+<p>上圖放進 5 顆球後，top = 4，因為註標從 0 開始。</p>
+</div>
+</div>
+
+<h3>10-5　佇列 queue：先進先出</h3>
+<figure>
+<svg viewBox="0 0 720 130" role="img" aria-label="佇列像排隊，從 rear 進來，從 front 出去">
+<rect x="160" y="34" width="70" height="44" class="a"/><rect x="230" y="34" width="70" height="44" class="b"/><rect x="300" y="34" width="70" height="44" class="b"/><rect x="370" y="34" width="70" height="44" class="b"/><rect x="440" y="34" width="70" height="44" class="b"/>
+<text x="188" y="62" class="at">1</text><text x="258" y="62">2</text><text x="328" y="62">3</text><text x="398" y="62">4</text><text x="468" y="62">5</text>
+<path d="M156 56H40" class="al" marker-end="url(#ar)"/><text x="40" y="44" class="s">get：從前面出去</text>
+<path d="M660 56H516" class="al" marker-end="url(#ar)"/><text x="560" y="44" class="s">put：從後面進來</text>
+<text x="160" y="104" class="s">front 在這附近</text><text x="440" y="104" class="s">rear 指著最後一個</text>
+</svg>
+<figcaption>就像車子排隊等紅燈，1 號車最先到，綠燈時也最先開走（FIFO，First In First Out）。</figcaption>
+</figure>
+<ul>
+<li>用兩個整數 <b>front</b> 和 <b>rear</b>，一開始都是 −1</li>
+<li><b>put</b>（放進去）改的是 <b>rear</b>；<b>get</b>（拿出來）用的是 <b>front</b></li>
+<li>front 指的是「第一個元素的前一格」</li>
+</ul>
+<div class="trap"><b>普通佇列的問題</b>　front 和 rear 只會一直往後走。假設陣列有 10 格，放滿 10 個之後就算拿走 5 個，前面空出來的 5 格也用不到，因為 rear 已經走到最後一格了。環狀佇列就是為了解決這個問題。</div>
+
+<h3>10-6　環狀佇列</h3>
+<div class="plain">把陣列的頭尾接成一個圈。註標走到最後一格，下一步就繞回 0，前面空出來的格子就能重新使用。「繞回去」用的是取餘數 %：<code>下一格 = (目前 + 1) % 格數</code>。</div>
+<div class="two">
+<figure>
+<svg viewBox="0 0 320 330" role="img" aria-label="6 格環狀佇列，front=2，rear=1，Q[2] 空著，佇列已滿">
+<g transform="translate(160,150)">
+<circle r="120" class="ln" style="stroke:var(--line)"/>
+<g id="ring"></g>
+</g>
+<text x="10" y="322" class="s">front=2，rear=1：(1+1)%6 = 2 = front → 滿了</text>
+</svg>
+<figcaption>Q[2] 一定要空著。如果連它都放進去，front 就會等於 rear，看起來跟「空的」一模一樣。</figcaption>
+</figure>
+<div>
+<p>例子：陣列 6 格（Q[0]～Q[5]），front 和 rear 一開始都是 0。</p>
+<table class="stack">
+<thead><tr><th>動作</th><th>front</th><th>rear</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>一開始</td><td>0</td><td>0</td><td>front = rear，空的</td></tr>
+<tr><td>放進 N1、N2、N3</td><td>0</td><td>3</td><td>放在 Q[1]～Q[3]</td></tr>
+<tr><td>放進 N4、N5</td><td>0</td><td>5</td><td>(5+1)%6 = 0 = front，滿了</td></tr>
+<tr><td>拿走 N1、N2</td><td>2</td><td>5</td><td>Q[1]、Q[2] 空出來</td></tr>
+<tr><td>放進 N6、N7</td><td>2</td><td>1</td><td>繞回 Q[0]、Q[1]，又滿了</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="must"><b>要背</b><ul>
+<li><b>空</b>：front 等於 rear</li>
+<li><b>滿</b>：(rear + 1) % N 等於 front，也就是 rear 再往前走一步就會撞到 front</li>
+<li>宣告 N 格，最多只能放 <b>N − 1</b> 個（6 格最多放 5 個），因為要留一格分辨「空」和「滿」</li>
+</ul></div>
+
+<h3>10-7　樹的名詞</h3>
+<div class="plain">資訊科學的樹是倒過來畫的：根在最上面，葉子往下長。圓圈叫節點（node），連線叫邊（edge）。</div>
+<figure>
+<svg viewBox="0 0 640 300" role="img" aria-label="一棵樹，根是 L，第一層有 C、I、K，第二層有 A、B、D、G、H、J，第三層有 E、F">
+<path d="M320 40L140 115M320 40L330 115M320 40L520 115M140 115L80 190M140 115L190 190M330 115L260 190M330 115L340 190M330 115L420 190M520 115L520 190M340 190L300 265M340 190L380 265" class="ln"/>
+<circle cx="320" cy="40" r="20" class="a"/><text x="314" y="46" class="at">L</text>
+<circle cx="140" cy="115" r="20" class="m"/><text x="134" y="121">C</text>
+<circle cx="330" cy="115" r="20" class="m"/><text x="326" y="121">I</text>
+<circle cx="520" cy="115" r="20" class="m"/><text x="514" y="121">K</text>
+<circle cx="80" cy="190" r="20" class="b"/><text x="74" y="196">A</text>
+<circle cx="190" cy="190" r="20" class="b"/><text x="184" y="196">B</text>
+<circle cx="260" cy="190" r="20" class="b"/><text x="254" y="196">D</text>
+<circle cx="340" cy="190" r="20" class="m"/><text x="333" y="196">G</text>
+<circle cx="420" cy="190" r="20" class="b"/><text x="414" y="196">H</text>
+<circle cx="520" cy="190" r="20" class="b"/><text x="516" y="196">J</text>
+<circle cx="300" cy="265" r="20" class="b"/><text x="295" y="271">E</text>
+<circle cx="380" cy="265" r="20" class="b"/><text x="375" y="271">F</text>
+<text x="570" y="46" class="s">階層 0</text><text x="570" y="121" class="s">階層 1</text><text x="570" y="196" class="s">階層 2</text><text x="570" y="271" class="s">階層 3</text>
+</svg>
+<figcaption>綠色是根節點，淺色是內部節點，白色是葉節點。</figcaption>
+</figure>
+<table class="stack">
+<thead><tr><th>名詞</th><th>意思</th><th>在上圖</th></tr></thead>
+<tbody>
+<tr><td>根節點 root</td><td>最上面那一個，一棵樹只有一個</td><td>L</td></tr>
+<tr><td>葉節點／外部節點</td><td>最下面、沒有小孩的節點</td><td>A、B、D、H、J、E、F</td></tr>
+<tr><td>內部節點</td><td>不是葉節點的節點</td><td>C、I、K、G（還有 L）</td></tr>
+<tr><td>高度 height</td><td>從根走到葉節點的<b>最長</b>路徑，數的是邊</td><td>L→I→G→E 共 3 條邊，高度是 3</td></tr>
+<tr><td>階層 level</td><td>離根多遠，根是 0</td><td>I 在第 1 層</td></tr>
+<tr><td>父節點 parent</td><td>正上方那一個</td><td>F 的父節點是 G</td></tr>
+<tr><td>祖先 ancestor</td><td>往上一路走到根經過的所有節點</td><td>F 的祖先是 G、I、L</td></tr>
+<tr><td>子節點 child</td><td>正下方那幾個</td><td>I 的子節點是 D、G、H</td></tr>
+<tr><td>子孫 descendent</td><td>往下所有的節點</td><td>I 的子孫是 D、G、H、E、F</td></tr>
+</tbody></table>
+<div class="must"><b>樹的三個特性</b>　只有一個根；沒有迴圈；任兩個節點之間只有唯一一條路徑。例如 J 走到 C，一定要經過 K 和 L。</div>
+
+<h3>10-8　二元樹和走訪</h3>
+<div class="plain">二元樹就是每個節點<b>最多兩個小孩</b>：可以 0 個、1 個或 2 個。上面那棵樹不是二元樹，因為 I 有三個小孩。程式裡的二元樹節點有兩個指標，left 指左邊、right 指右邊，沒有小孩的那一邊放 null。</div>
+<div class="two">
+<figure>
+<svg viewBox="0 0 320 230" role="img" aria-label="運算樹：根是加號，左邊是 A 乘 B，右邊是 C 乘 D">
+<path d="M160 36L80 106M160 36L240 106M80 106L40 186M80 106L120 186M240 106L200 186M240 106L280 186" class="ln"/>
+<circle cx="160" cy="36" r="22" class="a"/><text x="153" y="43" class="at" style="font-size:20px">+</text>
+<circle cx="80" cy="106" r="22" class="m"/><text x="74" y="113" style="font-size:20px">*</text>
+<circle cx="240" cy="106" r="22" class="m"/><text x="234" y="113" style="font-size:20px">*</text>
+<circle cx="40" cy="186" r="22" class="b"/><text x="34" y="192">A</text>
+<circle cx="120" cy="186" r="22" class="b"/><text x="114" y="192">B</text>
+<circle cx="200" cy="186" r="22" class="b"/><text x="194" y="192">C</text>
+<circle cx="280" cy="186" r="22" class="b"/><text x="274" y="192">D</text>
+</svg>
+<figcaption>運算樹：運算子（+、*）是父節點，運算元（A、B、C、D）是子節點。代表的算式是 A*B + C*D。</figcaption>
+</figure>
+<div>
+<table>
+<thead><tr><th>走法</th><th>口訣</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>前序 preorder</td><td><b>父</b> 左 右</td><td><code>+ * A B * C D</code></td></tr>
+<tr><td>中序 inorder</td><td>左 <b>父</b> 右</td><td><code>A * B + C * D</code></td></tr>
+<tr><td>後序 postorder</td><td>左 右 <b>父</b></td><td><code>A B * C D * +</code></td></tr>
+</tbody></table>
+<p>記法：「前、中、後」指的是<b>父節點排在第幾個</b>。左一定排在右前面。</p>
+</div>
+</div>
+<details><summary>前序怎麼一步一步走出來（點開看）</summary>
+<ol>
+<li>從根 + 開始。前序先印自己：<b>+</b></li>
+<li>往左子樹走，左子樹的根是 *，先印自己：<b>*</b></li>
+<li>再往它的左邊走，印 <b>A</b>；然後往右邊走，印 <b>B</b>。左子樹走完了</li>
+<li>回到根，往右子樹走，右子樹的根是 *，先印：<b>*</b>，接著印 <b>C</b>、<b>D</b></li>
+<li>合起來就是 + * A B * C D</li>
+</ol>
+<p>每到一個節點，就把它當成一棵小樹的根，用同樣的規則再走一次，這就叫<b>遞迴</b>（recursion），也就是函數裡面又呼叫自己。階乘也是遞迴的例子：0! = 1，n! = n × (n−1)!。</p>
+</details>
+<div class="trap"><b>容易錯</b>　題目給中序 <code>A*B+C*D</code> 要你寫後序時，先把樹畫出來，再照「左右父」去走。不要直接在算式上搬符號。</div>
+
+<h3>10-9　雜湊（資訊專欄）</h3>
+<p>去店裡取餐時，店員只喊手機號碼的<b>末三碼</b>，等於把手機號碼除以 1000 取餘數，這就是一種<b>雜湊函數</b>（hash function）。兩個人末三碼剛好一樣，叫作<b>衝突</b>，這時店員就得再問訂餐時間或訂了什麼來分辨。</p>
+</div></section><section id="ch11"><div class="wrap">
+<h2>第 11 章　演算法</h2>
+<p class="lead">演算法就是解決問題的步驟。同一個問題通常有好幾種做法，這章在比較哪種做法比較快。比較快慢的方式，是數它要做幾次比較。</p>
+
+<h3>11-1　找最大數、最小數、第二大數</h3>
+<div class="plain">做法 1 是逐一比較：拿著目前最大的數，跟後面的數一個一個比。做法 2 是兩兩比較：像淘汰賽一樣兩個兩個比，贏的晉級。只找最大數的話，兩種做法次數一樣；但要同時找最小數或第二大數時，淘汰賽可以少比很多次。</div>
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="8 個數的淘汰賽，冠軍 85，曾經輸給 85 的有 25、77、52">
+<g>
+<text x="24" y="232">16</text><text x="104" y="232">77</text><text x="184" y="232" style="font-weight:700;fill:var(--warn)">25</text><text x="264" y="232">85</text><text x="364" y="232">12</text><text x="454" y="232">8</text><text x="534" y="232">36</text><text x="614" y="232">52</text>
+<path d="M34 214v-20h80v20M74 194v-30M194 214v-20h80v20M234 194v-30M374 214v-20h88v20M418 194v-30M544 214v-20h80v20M584 194v-30" class="ln"/>
+<text x="56" y="156" style="font-weight:700;fill:var(--warn)">77</text><text x="220" y="156">85</text><text x="402" y="156">12</text><text x="568" y="156" style="font-weight:700;fill:var(--warn)">52</text>
+<path d="M74 140v-20h160v20M154 120v-30M418 140v-20h166v20M500 120v-30" class="ln"/>
+<text x="140" y="82">85</text><text x="486" y="82" style="font-weight:700;fill:var(--warn)">52</text>
+<path d="M154 66v-20h346v20M327 46v-14" class="ln"/>
+<rect x="300" y="4" width="54" height="28" rx="6" class="a"/><text x="313" y="24" class="at">85</text>
+<text x="660" y="232" class="s">第 1 輪 4 次</text><text x="660" y="156" class="s">第 2 輪 2 次</text><text x="660" y="82" class="s">第 3 輪 1 次</text>
+</g>
+</svg>
+<figcaption>數列 16、77、25、85、12、8、36、52。總共比了 4+2+1 = 7 次，就是 n−1 次。紅色是曾經直接輸給 85 的數，第二大一定在它們裡面。</figcaption>
+</figure>
+<table class="stack">
+<thead><tr><th>要找什麼</th><th>逐一比較</th><th>兩兩比較（淘汰賽）</th><th>n = 8 時</th></tr></thead>
+<tbody>
+<tr><td>最大</td><td>n−1</td><td>n−1</td><td>7 和 7</td></tr>
+<tr><td>最大和最小</td><td>(n−1)+(n−2) = 2n−3</td><td>(n−1)+(n/2−1) = <b>3n/2 − 2</b></td><td>13 和 10</td></tr>
+<tr><td>最大和第二大</td><td>2n−3</td><td>(n−1)+(log₂n−1) = <b>n + log₂n − 2</b></td><td>13 和 9</td></tr>
+</tbody></table>
+<p><b>為什麼是這些數字</b>：最小數一定在第一輪輸掉的 n/2 個數裡（16、25、8、36），從 n/2 個數中找最小要比 n/2−1 次。第二大一定曾經直接輸給冠軍，冠軍總共打了 log₂n 場（8 個數就是 3 場），所以只要在這 log₂n 個數裡找最大，比 log₂n−1 次。</p>
+
+<h3>11-2　四種排序</h3>
+<p>以下都用同一個數列示範：<code>16 77 25 85 12 8 36</code>，目標是由小排到大。綠色是已經排好的部分。</p>
+
+<h3 style="font-size:18px">① 選擇排序 selection sort：每次從還沒排的數裡挑最小的，放到前面</h3>
+<div class="steps" id="sel"></div>
+<p>比較次數是 (n−1)+(n−2)+…+1 = <b>n(n−1)/2</b>，跟 n² 成正比。</p>
+
+<h3 style="font-size:18px">② 插入排序 insertion sort：把下一個數插進已經排好那堆的正確位置</h3>
+<div class="steps" id="ins"></div>
+<p>就像整理手上的撲克牌。最慘的情況是數列原本由大排到小，要移動 1+2+…+(n−1) = <b>n(n−1)/2</b> 次，也跟 n² 成正比。</p>
+
+<h3 style="font-size:18px">③ 泡沫排序 bubble sort：從最後面往前比，小的數一路往前推</h3>
+<div class="steps" id="bub"></div>
+<p>每一輪都會把剩下的數裡最小的那個推到最前面，看起來就像泡泡浮上來。如果某一輪完全沒有交換，就代表已經排好了。</p>
+
+<h3 style="font-size:18px">④ 快速排序 quick sort：選一個基準，小的放左邊、大的放右邊</h3>
+<div class="steps" id="qs"></div>
+<p>基準通常取最前面那個數（這裡是 16）。從左邊往右找比 16 大的數，從右邊往左找比 16 小的數，找到就互換。兩邊交錯之後，把 16 換到交錯的位置，16 就排好了。接著對它左右兩堆再做一樣的事。如果每次都剛好切成差不多的兩半，大約切 log₂n 次，所以<b>平均比較次數跟 n log₂n 成正比</b>，比前面三種快得多。</p>
+<div class="must"><b>要背</b><ul>
+<li>選擇排序：比較 n(n−1)/2 次 → 跟 n² 成正比</li>
+<li>插入排序：找位置最多不超過 n log₂n 次比較，但最慘要搬 n(n−1)/2 次 → 跟 n² 成正比</li>
+<li>快速排序：平均跟 n log₂n 成正比</li>
+</ul></div>
+
+<h3>11-3　二元搜尋 binary search</h3>
+<div class="plain">就像猜數字遊戲：每次都猜中間的數，猜錯就丟掉一半。前提是數列<b>一定要先排好序</b>。沒排序的數列只能從頭一個一個看，那叫循序搜尋。</div>
+<div class="steps" id="bs"></div>
+<div class="must"><b>要背</b>　數列有 n 個數時，最多大約要比 log₂n 次。2³⁰ 個數（大約十億個）最多只要比 <b>31 次</b>。</div>
+
+<h3>11-4　動態規劃和 LCS</h3>
+<div class="plain">動態規劃就是<b>做表格</b>：把算過的答案記在表上，之後要用時直接查，不重算。例如算費氏數列時，用遞迴會一直重算一樣的東西；改成從 F0、F1、F2 往上一格一格填表，算到 F20 只要大約 20 次。</div>
+<p>注意：dynamic <b>programming</b> 在這裡的意思是「<b>列表</b>」，不是「寫程式」。它有三個部分：<b>遞迴關係</b>、<b>列表式運算</b>、<b>路徑迴溯</b>。</p>
+<p><b>子序列</b>：從一個字串裡刪掉一些字（可以一個都不刪），剩下的字不改變順序，就是它的子序列。例如 pred、sdn、predent 都是 president 的子序列。<b>LCS</b>（最長共同子序列）就是同時是兩個字串的子序列、而且最長的那一個。</p>
+<div class="must"><b>LCS 填表規則</b>（len(i, j) 是 A 的前 i 個字和 B 的前 j 個字的 LCS 長度）<ul>
+<li>有一邊是空字串：0</li>
+<li>這兩個字一樣（aᵢ = bⱼ）：<b>左上那格 + 1</b>，箭頭畫斜的 ↖</li>
+<li>這兩個字不一樣：取<b>上面</b>和<b>左邊</b>比較大的那格，箭頭指向它</li>
+</ul></div>
+<figure>
+<div class="scroll"><table id="lcs" style="width:auto;font-family:ui-monospace,Menlo,monospace;text-align:center"></table></div>
+<figcaption>例題：president 和 providence。綠色格子是迴溯路徑上「字相同」的地方，從右下角沿著箭頭往回走，就得到 LCS = <b>priden</b>，長度 6。直接用遞迴要花指數時間，用填表只要跟 m×n 成正比的時間。</figcaption>
+</figure>
+
+<h3>11-5　NP-Complete（選擇題）</h3>
+<ul>
+<li><b>無解的問題</b>：判斷一個程式會不會停下來（halting problem），已經證明不可能有方法解。</li>
+<li><b>NP-Complete</b>：這類問題目前都沒有有效率的精確解法。只要其中一個找到有效率的解法，<b>全部</b>都會有。大家幾乎都認為不存在有效率的解法，但到現在還沒有人證明。</li>
+<li>例子：<b>旅行推銷員問題</b>（每個城市走一次再回到起點，找最短的路線）、<b>小偷背包問題</b>（背包最多裝 30 公斤，要讓偷的東西總價值最高）。兩個都是 NP-Complete，精確解法一樣難。</li>
+<li>但兩者的<b>近似解法</b>差很多：小偷背包問題已經有很好的近似解法，旅行推銷員問題則不太可能有。</li>
+</ul>
+</div></section><section id="practice" class="q"><div class="wrap">
+<h2>練習題</h2>
+<p class="lead">先遮住答案自己寫，寫完再點開對答案。手算題請真的拿紙筆算。</p>
+<ol>
+<li>組合語言要用什麼工具轉成機器語言？<details><summary>答案</summary>組譯器（assembler）。高階語言則是用編譯（compile）。</details></li>
+<li>第一個高階語言是哪一個？哪一年、哪家公司做的？<details><summary>答案</summary>FORTRAN，1957 年，IBM。</details></li>
+<li>用傳值寫的 swap(a, b)，為什麼換不了 main 裡的 a、b？要怎麼改？<details><summary>答案</summary>傳值只把值複製給正式參數，函數裡換的只是副本。要改成傳址：寫成 swap(&amp;a, &amp;b)，函數用指標透過 *x、*y 去交換。</details></li>
+<li>do while 和 while 差在哪裡？<details><summary>答案</summary>while 先判斷再執行；do while 先執行再判斷，所以至少會執行一次。</details></li>
+<li>int 陣列 score[0] 的位址是 1000，score[7] 的位址是多少？<details><summary>答案</summary>1000 + 7 × 4 = 1028。</details></li>
+<li>int a[3][4]（3 列 4 欄），a[0][0] 在 start。用 C 的方式存，a[2][1] 在哪裡？如果改成以欄為主呢？<details><summary>答案</summary>以列為主：(2×4+1)×4 = 36，在 start+36。以欄為主：(1×3+2)×4 = 20，在 start+20。</details></li>
+<li>依序 push 1、2、3，pop 一次，再 push 4，然後 pop 兩次。拿出來的順序是什麼？<details><summary>答案</summary>3、4、2。最後堆疊裡只剩 1，top = 0。</details></li>
+<li>環狀佇列有 8 格，最多能放幾個元素？front = 3、rear = 2 時，是空的還是滿的？<details><summary>答案</summary>最多 7 個。(2+1) % 8 = 3 = front，所以是滿的。</details></li>
+<li>運算樹的中序是 (A+B)*C，請畫出樹，再寫出前序和後序。<details><summary>答案</summary>根是 *，左子樹是 +（下面是 A、B），右邊是 C。前序：* + A B C；後序：A B + C *。</details></li>
+<li>16 個數同時找最大和最小，用兩兩比較要比幾次？找最大和第二大呢？<details><summary>答案</summary>最大和最小：3×16/2 − 2 = 22 次。最大和第二大：16 + 4 − 2 = 18 次。</details></li>
+<li>用選擇排序排 10 個數，要比較幾次？<details><summary>答案</summary>10 × 9 / 2 = 45 次。</details></li>
+<li>對 5、3、8、1 做選擇排序，寫出每一步。<details><summary>答案</summary>1 | 3 8 5 → 1 3 | 8 5 → 1 3 5 | 8 → 1 3 5 8。</details></li>
+<li>二元搜尋的前提是什麼？1024 個數最多要比幾次？<details><summary>答案</summary>數列必須已經排好序。1024 = 2¹⁰，最多大約 11 次（log₂n + 1）。</details></li>
+<li>ABCB 和 BDCB 的 LCS 是什麼？長度多少？<details><summary>答案</summary>BCB，長度 3。</details></li>
+<li>動態規劃的三個部分是什麼？programming 在這裡是什麼意思？<details><summary>答案</summary>遞迴關係、列表式運算、路徑迴溯。programming 是「列表」的意思，不是寫程式。</details></li>
+<li>只要一個 NP-Complete 問題找到有效率的解法，會怎麼樣？<details><summary>答案</summary>所有 NP-Complete 問題都會有有效率的解法。</details></li>
+<li>P1 = 5、P2 = 3、P3 = 8，全部在時間 0 抵達，依序 P1→P2→P3。用 FCFS 和 SJF 算平均等待時間。<details><summary>答案</summary>FCFS：等待時間是 0、5、8，平均 13/3 ≈ 4.3。SJF：先做 P2、再 P1、最後 P3，等待時間是 P2=0、P1=3、P3=8，平均 11/3 ≈ 3.7。</details></li>
+</ol>
+</div></section><p style="margin-top:3em;font-size:.85em;opacity:.7">個人學習筆記，由 AI 協助整理，可能有錯，請以課本和老師的說明為準。歡迎個人學習使用。</p></main></body></html>

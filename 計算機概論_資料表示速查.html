@@ -1,0 +1,221 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>計算機概論：資料表示速查</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><style>
+/* Layout: 跟 C++ 自學筆記同一本筆記本 — 淡格線紙面,改用青綠墨水。每個主題一頁:題目卡(選項、答案、解說)+ 踩坑提醒 */
+:root {
+  --paper: #f4f6f3;
+  --grid: rgba(31, 111, 106, 0.07);
+  --ink: #1b2628;
+  --muted: #586668;
+  --rule: #d6ddd9;
+  --card: #ffffff;
+  --accent: #1f6f6a;
+  --accent-soft: #dff0ec;
+  --trap: #a8442a;
+  --trap-soft: #f8e9e3;
+  --done: #2f7a4d;
+  --done-soft: #e2f1e7;
+  --later: #8a6a12;
+  --later-soft: #f6eed6;
+  --term-bg: #161c1d;
+  --term-fg: #d4e0cf;
+  --term-dim: #7f8c86;
+  --code-bg: #fbfbf8;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131819; --grid: rgba(110, 200, 190, 0.06); --ink: #e2e8e7; --muted: #98a6a5;
+    --rule: #2a3334; --card: #1a2122; --accent: #6fc7bd; --accent-soft: #1d3634;
+    --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+    --later: #e2c06b; --later-soft: #352d17;
+    --term-bg: #0c1011; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #161c1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131819; --grid: rgba(110, 200, 190, 0.06); --ink: #e2e8e7; --muted: #98a6a5;
+  --rule: #2a3334; --card: #1a2122; --accent: #6fc7bd; --accent-soft: #1d3634;
+  --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+  --later: #e2c06b; --later-soft: #352d17;
+  --term-bg: #0c1011; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #161c1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 頁首 ---------- */
+.masthead { display: grid; gap: 12px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.masthead h1 { font-size: clamp(32px, 6vw, 52px); font-weight: 900; letter-spacing: -0.01em; }
+.masthead h1 span { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.masthead .lede { color: var(--muted); max-width: 62ch; }
+
+.progress { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink); text-decoration: none;
+}
+.chip.done { border-color: transparent; background: var(--done-soft); color: var(--done); }
+.chip.later { border-color: transparent; background: var(--later-soft); color: var(--later); }
+.chip.next { color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.toggle {
+  font-family: var(--font-body); font-size: 14px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  border-radius: 6px; padding: 6px 14px;
+}
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+.toolbar small { color: var(--muted); font-size: 13px; }
+
+/* ---------- 速查 ---------- */
+.index { margin-top: 36px; display: grid; gap: 16px; }
+.index h2, .topic-head h2 { font-size: 24px; font-weight: 900; }
+.index .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td code { font-size: 14px; color: var(--accent); white-space: nowrap; }
+td a { font-size: 13px; white-space: nowrap; }
+
+/* 2 的次方尺 */
+.ruler-wrap { overflow-x: auto; }
+.ruler { display: grid; grid-template-columns: auto repeat(8, minmax(56px, 1fr)); min-width: 560px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); font-variant-numeric: tabular-nums; }
+.ruler > div { padding: 8px 10px; border-bottom: 1px solid var(--rule); border-left: 1px solid var(--rule); font-family: var(--font-mono); font-size: 14px; text-align: center; }
+.ruler > div:nth-child(9n+1) { border-left: 0; text-align: left; font-family: var(--font-body); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; background: var(--paper); }
+.ruler > div:nth-last-child(-n+9) { border-bottom: 0; }
+.ruler .big { color: var(--accent); font-weight: 600; }
+
+/* ---------- 主題 ---------- */
+.topic { margin-top: 64px; display: grid; gap: 20px; scroll-margin-top: 16px; }
+.topic-head { display: grid; gap: 8px; }
+.topic-no { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.key { font-size: 17px; max-width: 68ch; }
+.key strong { background: linear-gradient(transparent 60%, var(--accent-soft) 60%); font-weight: 700; }
+
+.qs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; }
+.q { min-width: 0; display: grid; gap: 12px; padding: 16px 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
+.q.wide { grid-column: 1 / -1; }
+.q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.status { font-family: var(--font-body); font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--done-soft); color: var(--done); }
+.status.self { background: var(--accent-soft); color: var(--accent); }
+.status.unsure { background: var(--later-soft); color: var(--later); }
+.status.miss { background: var(--trap-soft); color: var(--trap); }
+.opts li.picked { text-decoration: line-through; text-decoration-color: var(--trap); color: var(--muted); }
+body.practice .q:not(.shown) .opts li.picked { text-decoration: none; color: inherit; }
+.q-text { font-size: 17px; font-weight: 700; }
+
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.opts li { display: flex; gap: 10px; align-items: baseline; padding: 4px 10px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.opts li b { font-family: var(--font-mono); font-weight: 400; color: var(--muted); min-width: 1.4em; }
+.opts li.right { background: var(--done-soft); color: var(--done); font-weight: 700; }
+.opts li.right::after { content: "✓"; margin-left: auto; }
+.fill { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.fill span { color: var(--muted); font-size: 14px; }
+.fill code { font-size: 18px; font-weight: 600; color: var(--done); background: var(--done-soft); padding: 2px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+
+.why { display: grid; gap: 8px; font-size: 15px; }
+.why ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.why code { font-size: 14px; color: var(--accent); }
+.term { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: 6px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 14px; line-height: 1.7; }
+.term .dim { color: var(--term-dim); }
+.term .hi { color: #9cc4ff; }
+.bits { overflow-x: auto; }
+.bits table { min-width: 0; width: auto; font-family: var(--font-mono); font-size: 14px; border: 1px solid var(--rule); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.bits th, .bits td { text-align: center; padding: 6px 10px; border-left: 1px solid var(--rule); }
+.bits th:first-child, .bits td:first-child { border-left: 0; }
+.bits td.one { color: var(--accent); font-weight: 600; }
+
+.reveal-btn { display: none; justify-self: start; font-family: var(--font-body); font-size: 13px; cursor: pointer; border: 1px solid var(--rule); background: var(--card); color: var(--accent); border-radius: 4px; padding: 3px 12px; }
+
+/* 練習模式:遮住答案 */
+body.practice .q:not(.shown) .opts li.right { background: none; color: inherit; font-weight: inherit; }
+body.practice .q:not(.shown) .opts li.right::after { content: none; }
+body.practice .q:not(.shown) .answer,
+body.practice .q:not(.shown) .why { display: none; }
+body.practice .q:not(.shown) .reveal-btn { display: inline-block; }
+
+/* 踩坑 / 待學 */
+.trap { display: grid; gap: 8px; padding: 14px 18px; background: var(--trap-soft); border-radius: 6px; }
+.trap h3 { font-size: 15px; color: var(--trap); }
+.trap ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.trap code { font-size: 14px; }
+.pending { display: grid; gap: 6px; padding: 14px 18px; border: 1px dashed var(--later); border-radius: 6px; background: var(--later-soft); }
+.pending h3 { font-size: 15px; color: var(--later); }
+
+.extra-title { font-size: 17px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+.extra-title small { font-weight: 400; font-size: 13px; color: var(--muted); }
+
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style><style>@media print{pre,code,pre code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible!important}pre,tr,li,figure,.card,.cmd,.sym,.pair,.trap,article{break-inside:avoid}h1,h2,h3,h4{break-after:avoid}details::details-content{content-visibility:visible;display:block;height:auto}}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 16px"><h1>計算機概論：資料表示速查</h1><p>把規則整理成一張表，快速複習用。</p><section class="index" id="index">
+  <div>
+    <h2>速查表</h2>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>要記的</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td>ASCII 全名</td><td>American Standard Code for Information Interchange，美國資訊交換標準代碼</td></tr>
+        <tr><td>ASCII 幾個位元</td><td><b>這門課答 7</b>（128 字元 = 2⁷）。存放時佔 8 位元（1 byte），但題目問 ASCII 就填 7</td></tr>
+        <tr><td><code>A = 65</code></td><td>大寫依序往後加：B = 66、C = 67……Z = 90。A 前一個 64 是 <code>@</code></td></tr>
+        <tr><td><code>a = 97</code></td><td>小寫比對應的大寫多 32。b = 98、c = 99、d = 100</td></tr>
+        <tr><td><code>'0' = 48</code></td><td>數字字元：<code>'0'</code> = 48……<code>'9'</code> = 57。字元 9 的編碼是 57，不是 9</td></tr>
+        <tr><td>數字 &lt; 大寫 &lt; 小寫</td><td>比 ASCII 大小時，有小寫字母就選它</td></tr>
+        <tr><td>Big5 / GB / UTF</td><td>Big5 是繁體，GB 是簡體（不含正體字），UTF-8、UTF-16 是 Unicode，全世界的字都有。英數最普遍用 ASCII；EBCDIC 是 IBM 大型主機用；電信碼是中文電報用；CCCII 是台灣圖書館用的中文碼；王安碼是王安電腦的中文碼。多國文字、整合語系選 Unicode</td></tr>
+        <tr><td>數位 vs 類比</td><td>數位 = 不連續（一格一格跳，像電子鐘）；類比 = 連續（像指針時鐘）</td></tr>
+        <tr><td>位元 bit</td><td>binary digit（<b>bi</b>nary + digi<b>t</b>），一個 0 或 1，數位資訊的最小單位（「基本粒子」）。最小單位選位元，基本存取單位選位元組</td></tr>
+        <tr><td>UTF-8 / UTF-16 長度</td><td>UTF-16 常用字固定 2 bytes（4 個十六進位字）：A = 0041。UTF-8 英數 1 byte（同 ASCII，A = 41）、中文多半 3 bytes。基本單元看名字：UTF-8 是 8 位元、UTF-16 是 16 位元、UTF-32 是 32 位元。網頁最通行 UTF-8（相容 ASCII、省空間）</td></tr>
+        <tr><td><code>n 個位元 → 2ⁿ 種</code></td><td>要表示 k 種東西，找第一個 ≥ k 的 2 的次方</td></tr>
+        <tr><td><code>2¹⁰ = 1024 ≈ 一千</code></td><td>估大數用：2¹⁶ = 65536，六萬種要 16 個位元</td></tr>
+        <tr><td><code>n 位最大存 2ⁿ − 1</code></td><td>存一個數字要看 2ⁿ − 1 ≥ 那個數。1234 → 11 位；20000 → 15 位；56789 → 16 位；<b>256 → 9 位</b>（2ⁿ 本身要 n+1 位）</td></tr>
+        <tr><td><code>1 byte = 8 bits</code></td><td>256 種剛好放得下一個英文字元，所以 8 位元成為存取單位。小寫 b 是 bit，大寫 B 是 byte。100 Mbps ÷ 8 ≈ 12.5 MB/s</td></tr>
+        <tr><td><code>B → KB → MB → GB → TB</code></td><td>每升一級乘 1024（約 1000）。K 千、M 百萬、G 十億、T 兆。比大小先統一單位：0.08 TB ≈ 80 GB &gt; 13 GB</td></tr>
+        <tr><td><code>0~255 = 1 byte</code></td><td>256 = 2⁸，剛好 8 個位元</td></tr>
+        <tr><td>八進位 1 位 = 3 bits</td><td>2³ = 8。十六進位 1 位 = 4 bits（2⁴ = 16），兩個常互相當干擾選項</td></tr>
+        <tr><td>n 進位能用的數字</td><td>0 到 n−1：二進位 0～1、八進位 0～7、十六進位 0～9 加 A～F。(H16)<sub>16</sub> 錯，H 不是十六進位數字</td></tr>
+        <tr><td>進位的簡寫</td><td>在右下角寫底數：(1011)<sub>2</sub>、(274)<sub>8</sub>、(188)<sub>10</sub>、(B7)<sub>16</sub>。也有人寫字尾 B、O、D、H，例如 B7H；程式常用字首 0x 表示十六進位，例如 0xD3</td></tr>
+        <tr><td>十進位 → 二進位</td><td>整數：除以 2，餘數<b>由下往上</b>讀。小數：乘以 2，取整數<b>由上往下</b>讀</td></tr>
+        <tr><td>188.875 三種寫法</td><td>(10111100.111)<sub>2</sub> = (274.7)<sub>8</sub> = (BC.E)<sub>16</sub>。分組補 0：整數補左邊，小數補右邊</td></tr>
+        <tr><td>二進位 → 八進位</td><td>3 個一組：整數從小數點往左分，小數往右分，不夠補 0。10111100.111 → 274.7</td></tr>
+        <tr><td>二進位 → 十六進位</td><td>4 個一組。10 以上用字母：A=10、B=11、C=12、D=13、E=14、F=15。10110111 → B7；反過來 0xD3 → 1101 0011（每組補滿 4 位）</td></tr>
+        <tr><td>十六進位位值</td><td>從右往左 1、16、256。十六進位 <code>13</code> = 16 + 3 = 19。選擇題可以把選項換回十進位對答案</td></tr>
+        <tr><td>小數點後的位值</td><td>1/2、1/4、1/8、1/16……二進位 <code>0.1</code> = 0.5。十進位 0.1 在二進位會無限循環：0.00011 0011…</td></tr>
+        <tr><td>2 補數</td><td>最左位 0 正、1 負；最左格的值是負的（8 位元是 −128）。擴充位數時左邊複製符號位：11010011 → 11111111 11010011（−45）。電腦最常用二補數（2's 補數）：0 只有一個、減法可用加法做</td></tr>
+        <tr><td>IEEE 754 浮點數</td><td>單精度 32 位元（1 符號 + 8 指數 + 23 小數）＝ C++ float；雙精度 64 位元（1 + 11 + 52）＝ double</td></tr>
+        <tr><td><code>XOR</code></td><td>相同得 0，不同得 1。偶數個 1 → 0，奇數個 1 → 1</td></tr>
+        <tr><td>RGB 一個像素 = 3 bytes</td><td>R、G、B 各 1 byte，也就是 24 bits（24 位元全彩）。8 位元明暗度 = 256 個層次（0～255）</td></tr>
+        <tr><td>聲音資料量</td><td>每次取樣的 bytes × 每秒取樣次數。0～65535 = 2 bytes，48000 次/秒 → 96000 bytes/秒</td></tr>
+        <tr><td>鋸齒 → 解析度不夠</td><td>像素太少，每格太大，斜線只能一階一階拼出來</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ruler-wrap" aria-label="2 的次方對照">
+    <div class="ruler">
+      <div>位元數</div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div>
+      <div>能表示幾種</div><div>2</div><div>4</div><div class="big">8</div><div class="big">16</div><div>32</div><div class="big">64</div><div>128</div><div class="big">256</div>
+      <div>出現在</div><div></div><div></div><div>八進位</div><div>十六進位</div><div></div><div>52 個字母</div><div></div><div>1 byte</div>
+    </div>
+  </div>
+</section><p style="margin-top:3em;font-size:.85em;opacity:.7">個人學習筆記，由 AI 協助整理，可能有錯，請以課本和老師的說明為準。歡迎個人學習使用。</p></main></body></html>

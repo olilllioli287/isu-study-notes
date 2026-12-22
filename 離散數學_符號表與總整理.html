@@ -1,0 +1,473 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>離散數學：符號表與總整理</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><style>
+/* Layout: 跟 C++ 自學筆記同一本筆記本 — 淡格線紙面,改用青綠墨水。每個主題一頁:題目卡(選項、答案、解說)+ 踩坑提醒 */
+:root {
+  --paper: #f4f6f3;
+  --grid: rgba(90, 79, 168, 0.07);
+  --ink: #1b2628;
+  --muted: #586668;
+  --rule: #d6ddd9;
+  --card: #ffffff;
+  --accent: #5a4fa8;
+  --accent-soft: #e9e6f7;
+  --trap: #a8442a;
+  --trap-soft: #f8e9e3;
+  --done: #2f7a4d;
+  --done-soft: #e2f1e7;
+  --later: #8a6a12;
+  --later-soft: #f6eed6;
+  --term-bg: #161c1d;
+  --term-fg: #d4e0cf;
+  --term-dim: #7f8c86;
+  --code-bg: #fbfbf8;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131819; --grid: rgba(110, 200, 190, 0.06); --ink: #e2e8e7; --muted: #98a6a5;
+    --rule: #2a3334; --card: #1a2122; --accent: #a99cf0; --accent-soft: #2a2645;
+    --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+    --later: #e2c06b; --later-soft: #352d17;
+    --term-bg: #0c1011; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #161c1d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131819; --grid: rgba(110, 200, 190, 0.06); --ink: #e2e8e7; --muted: #98a6a5;
+  --rule: #2a3334; --card: #1a2122; --accent: #a99cf0; --accent-soft: #2a2645;
+  --trap: #f09a7c; --trap-soft: #3a2420; --done: #7fcf9c; --done-soft: #1f3528;
+  --later: #e2c06b; --later-soft: #352d17;
+  --term-bg: #0c1011; --term-fg: #d4e0cf; --term-dim: #6f7b76; --code-bg: #161c1d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 80px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 頁首 ---------- */
+.masthead { display: grid; gap: 12px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.masthead h1 { font-size: clamp(32px, 6vw, 52px); font-weight: 900; letter-spacing: -0.01em; }
+.masthead h1 span { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.masthead .lede { color: var(--muted); max-width: 62ch; }
+
+.progress { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink); text-decoration: none;
+}
+.chip.done { border-color: transparent; background: var(--done-soft); color: var(--done); }
+.chip.later { border-color: transparent; background: var(--later-soft); color: var(--later); }
+.chip.next { color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.toggle {
+  font-family: var(--font-body); font-size: 14px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  border-radius: 6px; padding: 6px 14px;
+}
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+.toolbar small { color: var(--muted); font-size: 13px; }
+
+/* ---------- 速查 ---------- */
+.index { margin-top: 36px; display: grid; gap: 16px; }
+.index h2, .topic-head h2 { font-size: 24px; font-weight: 900; }
+.index .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td code { font-size: 14px; color: var(--accent); white-space: nowrap; }
+td a { font-size: 13px; white-space: nowrap; }
+
+/* 2 的次方尺 */
+.ruler-wrap { overflow-x: auto; }
+.ruler { display: grid; grid-template-columns: auto repeat(8, minmax(56px, 1fr)); min-width: 560px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); font-variant-numeric: tabular-nums; }
+.ruler > div { padding: 8px 10px; border-bottom: 1px solid var(--rule); border-left: 1px solid var(--rule); font-family: var(--font-mono); font-size: 14px; text-align: center; }
+.ruler > div:nth-child(9n+1) { border-left: 0; text-align: left; font-family: var(--font-body); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; background: var(--paper); }
+.ruler > div:nth-last-child(-n+9) { border-bottom: 0; }
+.ruler .big { color: var(--accent); font-weight: 600; }
+
+/* ---------- 主題 ---------- */
+.topic { margin-top: 64px; display: grid; gap: 20px; scroll-margin-top: 16px; }
+.topic-head { display: grid; gap: 8px; }
+.topic-no { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.key { font-size: 17px; max-width: 68ch; }
+.key strong { background: linear-gradient(transparent 60%, var(--accent-soft) 60%); font-weight: 700; }
+
+.qs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; }
+.q { min-width: 0; display: grid; gap: 12px; padding: 16px 18px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
+.q.wide { grid-column: 1 / -1; }
+.q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.status { font-family: var(--font-body); font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--done-soft); color: var(--done); }
+.status.self { background: var(--accent-soft); color: var(--accent); }
+.status.unsure { background: var(--later-soft); color: var(--later); }
+.status.miss { background: var(--trap-soft); color: var(--trap); }
+.opts li.picked { text-decoration: line-through; text-decoration-color: var(--trap); color: var(--muted); }
+body.practice .q:not(.shown) .opts li.picked { text-decoration: none; color: inherit; }
+.q-text { font-size: 17px; font-weight: 700; }
+
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.opts li { display: flex; gap: 10px; align-items: baseline; padding: 4px 10px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.opts li b { font-family: var(--font-mono); font-weight: 400; color: var(--muted); min-width: 1.4em; }
+.opts li.right { background: var(--done-soft); color: var(--done); font-weight: 700; }
+.opts li.right::after { content: "✓"; margin-left: auto; }
+.fill { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.fill span { color: var(--muted); font-size: 14px; }
+.fill code { font-size: 18px; font-weight: 600; color: var(--done); background: var(--done-soft); padding: 2px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+
+.why { display: grid; gap: 8px; font-size: 15px; }
+.why ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.why code { font-size: 14px; color: var(--accent); }
+.term { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: 6px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: 14px; line-height: 1.7; }
+.term .dim { color: var(--term-dim); }
+.term .hi { color: #9cc4ff; }
+.bits { overflow-x: auto; }
+.bits table { min-width: 0; width: auto; font-family: var(--font-mono); font-size: 14px; border: 1px solid var(--rule); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.bits th, .bits td { text-align: center; padding: 6px 10px; border-left: 1px solid var(--rule); }
+.bits th:first-child, .bits td:first-child { border-left: 0; }
+.bits td.one { color: var(--accent); font-weight: 600; }
+
+.reveal-btn { display: none; justify-self: start; font-family: var(--font-body); font-size: 13px; cursor: pointer; border: 1px solid var(--rule); background: var(--card); color: var(--accent); border-radius: 4px; padding: 3px 12px; }
+
+/* 練習模式:遮住答案 */
+body.practice .q:not(.shown) .opts li.right { background: none; color: inherit; font-weight: inherit; }
+body.practice .q:not(.shown) .opts li.right::after { content: none; }
+body.practice .q:not(.shown) .answer,
+body.practice .q:not(.shown) .why { display: none; }
+body.practice .q:not(.shown) .reveal-btn { display: inline-block; }
+
+/* 踩坑 / 待學 */
+.trap { display: grid; gap: 8px; padding: 14px 18px; background: var(--trap-soft); border-radius: 6px; }
+.trap h3 { font-size: 15px; color: var(--trap); }
+.trap ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.trap code { font-size: 14px; }
+.pending { display: grid; gap: 6px; padding: 14px 18px; border: 1px dashed var(--later); border-radius: 6px; background: var(--later-soft); }
+.pending h3 { font-size: 15px; color: var(--later); }
+
+.extra-title { font-size: 17px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+.extra-title small { font-weight: 400; font-size: 13px; color: var(--muted); }
+
+footer { margin-top: 72px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.sym-group { font-size: 18px; font-weight: 700; margin-top: 8px; }
+.sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+.sym { min-width: 0; display: grid; gap: 8px; padding: 14px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; font-size: 15px; }
+.sym-head { display: flex; align-items: center; gap: 14px; }
+.sym-mark { flex: none; min-width: 56px; height: 56px; padding-inline: 8px; display: grid; place-items: center; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 26px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.sym-head b { display: block; font-size: 17px; }
+.sym-head small { display: block; color: var(--muted); font-size: 12px; letter-spacing: 0.02em; }
+.sym .eg { font-family: var(--font-mono); font-size: 14px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; }
+.sym .tip { color: var(--muted); font-size: 14px; }
+.tt.mini { font-size: 13px; }
+.tt.mini th, .tt.mini td { padding: 3px 10px; }
+h2.part { margin-top: 72px; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 28px; font-weight: 900; }
+.pending ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.tt-wrap { overflow-x: auto; }
+.tt { min-width: 0; width: auto; border-collapse: collapse; font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; border: 1px solid var(--rule); }
+.tt th, .tt td { text-align: center; padding: 5px 10px; border: 1px solid var(--rule); white-space: nowrap; }
+.tt th { font-size: 13px; letter-spacing: 0; }
+.tt .res { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+table.laws td:nth-child(3) { font-family: var(--font-mono); font-size: 14px; }
+table.laws tr.star td:first-child, table.laws tr.star td:nth-child(2) { color: var(--accent); font-weight: 700; }
+td.ok { color: var(--done); font-weight: 700; }
+td.bad { color: var(--trap); font-weight: 700; }
+body.practice .q:not(.shown) .answer { display: none; }
+</style><style>@media print{pre,code,pre code{white-space:pre-wrap!important;overflow-wrap:anywhere;overflow:visible!important}pre,tr,li,figure,.card,.cmd,.sym,.pair,.trap,article{break-inside:avoid}h1,h2,h3,h4{break-after:avoid}details::details-content{content-visibility:visible;display:block;height:auto}}</style></head><body><main style="max-width:900px;margin:0 auto;padding:24px 16px"><h1>離散數學：符號表與總整理</h1><p>看題目卡住時，先回來查符號。</p><section class="index" id="symbols">
+  <div>
+    <h2>符號表</h2>
+    <p class="sub">常用符號都在這裡。看題目卡住時，先回來查這張表。例子都用 p = 有帶鉛筆、q = 有帶橡皮擦。1 代表對（真），0 代表錯（假）。</p>
+  </div>
+
+  <h3 class="sym-group">邏輯：把句子接起來的符號</h3>
+  <div class="sym-grid">
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">¬</span><div><b>非、不</b><small>not · 否定</small></div></div>
+      <p>把對的變錯、錯的變對。放在一句話前面，意思就相反。</p>
+      <p class="eg">¬p：我<b>沒</b>帶鉛筆</p>
+      <table class="tt mini"><thead><tr><th>p</th><th class="res">¬p</th></tr></thead><tbody><tr><td>1</td><td class="res">0</td></tr><tr><td>0</td><td class="res">1</td></tr></tbody></table>
+      <p class="tip">有括號 ¬(…) 管整個括號；沒括號 ¬p∨q 只管緊跟的 p。課本有時寫成 p 上面一槓 p̄ 或 ~p，意思一樣。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∧</span><div><b>而且</b><small>and · 且 · 合取</small></div></div>
+      <p><b>兩個都對</b>才對，有一個錯就錯。</p>
+      <p class="eg">p∧q：鉛筆<b>和</b>橡皮擦都有帶</p>
+      <table class="tt mini"><thead><tr><th>p</th><th>q</th><th class="res">p∧q</th></tr></thead><tbody><tr><td>1</td><td>1</td><td class="res">1</td></tr><tr><td>1</td><td>0</td><td class="res">0</td></tr><tr><td>0</td><td>1</td><td class="res">0</td></tr><tr><td>0</td><td>0</td><td class="res">0</td></tr></tbody></table>
+      <p class="tip">記法：形狀像 A（And），開口朝下。1、0 取<b>小</b>的那個。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∨</span><div><b>或</b><small>or · 析取</small></div></div>
+      <p><b>至少一個對</b>就對，兩個都對也算。只有兩個都錯才錯。</p>
+      <p class="eg">p∨q：鉛筆<b>或</b>橡皮擦至少帶了一樣</p>
+      <table class="tt mini"><thead><tr><th>p</th><th>q</th><th class="res">p∨q</th></tr></thead><tbody><tr><td>1</td><td>1</td><td class="res">1</td></tr><tr><td>1</td><td>0</td><td class="res">1</td></tr><tr><td>0</td><td>1</td><td class="res">1</td></tr><tr><td>0</td><td>0</td><td class="res">0</td></tr></tbody></table>
+      <p class="tip">記法：∧ 倒過來，開口朝上像杯子，什麼都裝得下。1、0 取<b>大</b>的那個。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">→</span><div><b>如果…就…</b><small>implies · 蘊涵 · 條件句</small></div></div>
+      <p>一個約定。<b>只有「前面 1、後面 0」是 0</b>（做到了卻沒兌現），其他都是 1。</p>
+      <p class="eg">p→q：如果你考 100 分，我就請你吃冰</p>
+      <table class="tt mini"><thead><tr><th>p</th><th>q</th><th class="res">p→q</th></tr></thead><tbody><tr><td>1</td><td>1</td><td class="res">1</td></tr><tr><td>1</td><td>0</td><td class="res">0</td></tr><tr><td>0</td><td>1</td><td class="res">1</td></tr><tr><td>0</td><td>0</td><td class="res">1</td></tr></tbody></table>
+      <p class="tip">p 叫前件（前提），q 叫後件（結論）。p→q ⇔ ¬p∨q。<b>不能交換</b>：p→q 和 q→p 不一樣。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">↔</span><div><b>若且唯若</b><small>if and only if · 雙條件 · iff</small></div></div>
+      <p>雙向的「如果…就…」。<b>p 和 q 一樣</b>（都 1 或都 0）時是 1，不一樣是 0。</p>
+      <p class="eg">p↔q：帶鉛筆的時候一定帶橡皮擦，帶橡皮擦的時候也一定帶鉛筆</p>
+      <table class="tt mini"><thead><tr><th>p</th><th>q</th><th class="res">p↔q</th></tr></thead><tbody><tr><td>1</td><td>1</td><td class="res">1</td></tr><tr><td>1</td><td>0</td><td class="res">0</td></tr><tr><td>0</td><td>1</td><td class="res">0</td></tr><tr><td>0</td><td>0</td><td class="res">1</td></tr></tbody></table>
+      <p class="tip">p↔q ⇔ (p→q)∧(q→p)，兩個方向都要成立。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">T&nbsp;F</span><div><b>真、假</b><small>true / false · 也寫成 1 / 0</small></div></div>
+      <p>T 是一句永遠對的話（像 p∨¬p），F 是一句永遠錯的話（像 p∧¬p）。</p>
+      <p class="eg">p∨T ⇔ T：不管 p 是什麼，「或」碰到永遠對的就是對</p>
+      <p class="tip"><b>恆真式</b>（tautology）：算出來每一行都是 1 的式子。<b>矛盾式</b>（contradiction）：每一行都是 0 的式子。</p>
+    </article>
+  </div>
+
+  <h3 class="sym-group">邏輯：兩個式子之間的關係</h3>
+  <div class="sym-grid">
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">⇔</span><div><b>邏輯等價</b><small>logically equivalent · 也寫 ≡</small></div></div>
+      <p>左右兩個式子，<b>在所有情況下</b>算出來都一樣。可以互相替換。</p>
+      <p class="eg">¬(p∧q) ⇔ ¬p∨¬q（笛摩根）</p>
+      <p class="tip">證明方法：畫真值表兩欄每行都一樣，或用定律一步一步換。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">⇒</span><div><b>邏輯蘊涵</b><small>logically implies</small></div></div>
+      <p>A ⇒ B：<b>只要 A 是 1，B 就一定是 1</b>。也就是 A→B 是恆真式。</p>
+      <p class="eg">(p∧q) ⇒ p：兩樣都有帶，就一定有帶鉛筆</p>
+      <p class="tip">證明方法：矛盾法，假設 A = 1、B = 0，推出矛盾（2.3-2）。</p>
+    </article>
+  </div>
+
+  <aside class="trap">
+    <h3>長得像，但不一樣</h3>
+    <ul>
+      <li><b>→ 和 ⇒</b>：細箭頭 → 是式子<b>裡面</b>的運算，有時 1 有時 0；粗箭頭 ⇒ 是在說「這個 → 永遠成立」，是對整個式子下的結論。</li>
+      <li><b>↔ 和 ⇔</b>：同樣的道理。↔ 是式子裡的運算；⇔ 是說「左右兩邊永遠一樣」。</li>
+      <li><b>∧ 和 ∨</b>：∧ 開口朝下（而且，要求多），∨ 開口朝上（或，要求少）。</li>
+    </ul>
+  </aside>
+
+  <h3 class="sym-group">邏輯：量詞與開放敘述（2.4）</h3>
+  <div class="sym-grid">
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">p(x)</span><div><b>開放敘述</b><small>open statement</small></div></div>
+      <p>一台機器：放一個數字 x 進去，吐出 1 或 0。x 沒給值之前，它不是敘述。</p>
+      <p class="eg">p(x)：x ≤ 3。p(1) = 1，p(7) = 0</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∀</span><div><b>對所有的</b><small>for all · 全稱量詞</small></div></div>
+      <p>∀x p(x)：<b>每一個</b> x 放進去都要是 1，才算對。</p>
+      <p class="eg">∀x (x² ≥ 0)：每個整數的平方都 ≥ 0，對</p>
+      <p class="tip">記法：倒過來的 A（All）。要證明是假的，<b>找一個反例</b>就好。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∃</span><div><b>存在</b><small>there exists · 存在量詞</small></div></div>
+      <p>∃x p(x)：<b>至少找得到一個</b> x 讓它是 1，就算對。</p>
+      <p class="eg">∃x (x + 1 = 5)：x = 4 就可以，對</p>
+      <p class="tip">記法：反過來的 E（Exists）。要證明是真的，<b>舉一個例子</b>就好。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">宇集</span><div><b>可以放進機器的範圍</b><small>universe</small></div></div>
+      <p>題目說「宇集是所有整數」，就是 x 只能放整數（…, −2, −1, 0, 1, 2, …）。</p>
+      <p class="tip">宇集換了答案可能就變了。例如 ∃x (2x = 1)：整數裡找不到，是假；實數裡 x = 0.5，是真。</p>
+    </article>
+  </div>
+
+  <h3 class="sym-group">排列組合（Ch1）</h3>
+  <div class="sym-grid">
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">n!</span><div><b>n 階乘</b><small>factorial</small></div></div>
+      <p>從 n 一路乘到 1。n 個不同的東西排一排，有 n! 種排法。</p>
+      <p class="eg">4! = 4×3×2×1 = 24　0! = 1（規定）</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">C(n,r)</span><div><b>組合：n 個挑 r 個</b><small>combination · 也寫 C<sup>n</sup><sub>r</sub> 或 (n r) 直寫</small></div></div>
+      <p>從 n 個裡挑 r 個，<b>不管順序</b>。</p>
+      <p class="eg">C(5,2) = (5×4) ÷ (2×1) = 10</p>
+      <p class="tip">公式 n! ÷ (r! × (n−r)!)。快算：上面從 n 往下乘 r 個，下面乘 r!。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">5¹²</span><div><b>次方</b><small>power</small></div></div>
+      <p>5 自己乘 12 次。不同的東西放進盒子：每個東西都有「盒子數」種選法。</p>
+      <p class="eg">12 顆不同彈珠放 5 罐 = 5¹²</p>
+    </article>
+  </div>
+
+  <h3 class="sym-group">數論與歸納（Ch4）</h3>
+  <div class="sym-grid">
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">a | b</span><div><b>a 整除 b</b><small>divides</small></div></div>
+      <p>b 是 a 的倍數，b ÷ a 除得盡、沒有餘數。<b>結果是對或錯，不是一個數字。</b></p>
+      <p class="eg">3 | 12 對（12 = 3×4）　5 | 12 錯</p>
+      <p class="tip">不要和除號 / 搞混：12 / 3 = 4 是算出一個數；3 | 12 是在說「對不對」。直線寫在<b>小的數</b>右邊。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">gcd</span><div><b>最大公因數</b><small>greatest common divisor</small></div></div>
+      <p>兩個數共同的因數裡最大的那個。</p>
+      <p class="eg">gcd(12, 18) = 6　gcd(8, 15) = 1</p>
+      <p class="tip">gcd = 1 叫做<b>互質</b>：除了 1 沒有別的公因數。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">cₙ</span><div><b>數列的第 n 項</b><small>sequence · 右下角的 n 叫下標</small></div></div>
+      <p>c₁ 是第 1 項，c₂ 是第 2 項，cₙ₊₁ 是 cₙ 的下一項。</p>
+      <p class="eg">cₙ = n²：c₁ = 1，c₂ = 4，c₃ = 9</p>
+      <p class="tip">下標 n 是「第幾個」，不是乘法。cₙ₊₁ ≠ cₙ + 1。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">≤ ≥ ≠</span><div><b>小於等於、大於等於、不等於</b></div></div>
+      <p>≤：小於<b>或</b>等於，所以 3 ≤ 3 是對的。≠：不相等。</p>
+      <p class="eg">n ≥ 24：n 是 24、25、26…（包含 24）</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">x²</span><div><b>平方</b></div></div>
+      <p>x × x。x² − 7x + 10 = 0 這種方程式用因式分解解：(x−2)(x−5) = 0，所以 x = 2 或 5。</p>
+      <p class="tip">找兩個數：乘起來 = 常數（10），加起來 = x 前面的數反過來（7）→ 2 和 5。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∎</span><div><b>證明完畢</b><small>Q.E.D.</small></div></div>
+      <p>證明寫完時放在最後面，代表「證完了」。也可以寫「故得證」。</p>
+    </article>
+  </div>
+  <h3 class="sym-group">其他符號</h3>
+  <div class="sym-grid">
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">Σ</span><div><b>連加</b><small>sigma · summation</small></div></div>
+      <p>把一串數加起來。下面寫從幾開始，上面寫加到幾，右邊寫每一項長怎樣。</p>
+      <p class="eg">Σ<sub>i=1</sub><sup>4</sup> i = 1 + 2 + 3 + 4 = 10</p>
+      <p class="eg">Σ<sub>i=1</sub><sup>3</sup> (2i−1) = 1 + 3 + 5 = 9</p>
+      <p class="tip">i 只是計數用的代號，像 for 迴圈的 i：從 1 跑到上面那個數，每跑一次就把右邊算一次加進去。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∈</span><div><b>屬於</b><small>is in · element of</small></div></div>
+      <p>x ∈ A：x 是 A 這一群裡的一個。</p>
+      <p class="eg">3 ∈ Z⁺：3 是正整數</p>
+      <p class="tip">反過來 ∉ 是「不屬於」：−2 ∉ Z⁺。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">Z⁺</span><div><b>正整數</b><small>Z 整數 · Q 有理數 · R 實數</small></div></div>
+      <p>Z⁺ = {1, 2, 3, …}。Z = 所有整數（含 0 和負數）。Q⁺ 正有理數（分數），R⁺ 正實數。</p>
+      <p class="eg">∀n ∈ Z⁺：對每一個正整數 n</p>
+      <p class="tip">良序原理：Z⁺ 的任何一群數裡一定有最小的；Q⁺、R⁺ 不一定（越來越接近 0 卻沒有最小）。歸納法就是靠這點。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">∴</span><div><b>所以</b><small>therefore</small></div></div>
+      <p>寫在結論前面。推論題的橫線下面那一行就是 ∴ 結論。</p>
+      <p class="eg">p→q，p，∴ q</p>
+      <p class="tip">反過來的 ∵ 是「因為」。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">≡</span><div><b>等價（另一種寫法）</b><small>equivalent</small></div></div>
+      <p>跟 ⇔ 意思一樣。例如 p→q ≡ ¬p∨q，就是 p→q ⇔ ¬p∨q。</p>
+      <p class="tip">同義：p ⇔ q、p ≡ q、p↔q 是恆真式，都是同一件事。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">⇏</span><div><b>不蘊涵</b><small>does not imply</small></div></div>
+      <p>p ⇏ q：p→q <b>不是</b>恆真式，至少有一行是 0。</p>
+      <p class="eg">(p→q) ⇏ (q→p)</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">充分<br>必要</span><div><b>充分條件、必要條件</b><small>sufficient / necessary</small></div></div>
+      <p>p→q 裡：<b>p 是 q 的充分條件</b>（有 p 就夠讓 q 成立），<b>q 是 p 的必要條件</b>（要有 p，q 一定得成立）。</p>
+      <p class="eg">「如果是狗，就是動物」：是狗 → 夠了；是動物 → 必要</p>
+      <p class="tip">p 也叫假設（hypothesis），q 叫結論（conclusion）。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">lcm</span><div><b>最小公倍數</b><small>least common multiple</small></div></div>
+      <p>兩個數共同的倍數裡最小的那個。</p>
+      <p class="eg">lcm(70, 42) = 210</p>
+      <p class="tip">公式：a × b = gcd(a,b) × lcm(a,b)，所以 lcm = a × b ÷ gcd。</p>
+    </article>
+
+    <article class="sym">
+      <div class="sym-head"><span class="sym-mark">q r</span><div><b>商、餘數</b><small>quotient / remainder</small></div></div>
+      <p>除法演算法：a = q·b + r，0 ≤ r &lt; b。a 被除數、b 除數、q 商、r 餘數。</p>
+      <p class="eg">170 = 15 × 11 + 5　−45 = (−6) × 8 + 3</p>
+      <p class="tip">餘數一定 ≥ 0，所以負數的商要多減一：−45 ÷ 8 商是 −6 不是 −5。</p>
+    </article>
+  </div>
+
+</section><section class="index" id="summary">
+  <div>
+    <h2>總整理</h2>
+    <p class="sub">排列組合是「認出題型 → 套方法」，邏輯是「記住 ∧ ∨ ¬ → 的真值表 → 畫表或代定律」。</p>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>看到題目寫…</th><th>用什麼方法</th></tr></thead>
+      <tbody>
+        <tr><td>每一項各選一個</td><td><b>乘法原理</b>：全部乘起來；被固定的那項變成 1</td></tr>
+        <tr><td>排成一排、有重複的字母、走路徑</td><td><b>總數! ÷ 各重複數!</b>；路徑題先用「終點 − 起點」算每個方向走幾步</td></tr>
+        <tr><td>「不相鄰」</td><td><b>插空法</b>：先排其他人，n 個人有 n+1 個縫，再挑縫放</td></tr>
+        <tr><td>挑幾個、不管順序</td><td><b>C(n,r)</b>；「一定要」先拿走，「至少」分情況相加</td></tr>
+        <tr><td>把<b>相同</b>的東西分給人、放進盒子</td><td><b>隔板法</b> C(東西 + 板子, 板子)，板子 = 人數 − 1；「至少」先發掉</td></tr>
+        <tr><td>把<b>不同</b>的東西放進盒子</td><td>回到乘法：盒子數<sup>東西數</sup></td></tr>
+        <tr><td>證明兩個邏輯式等價</td><td><b>真值表</b>：列出所有情況，兩欄每行都一樣就等價（2 個字母 4 行，3 個字母 8 行）</td></tr>
+        <tr><td>¬ 碰到括號</td><td><b>笛摩根</b>：每個字母加 ¬，∧ 和 ∨ 互換</td></tr>
+        <tr><td>p→q</td><td><b>只有「前 1 後 0」是 0</b>，其他都是 1；p→q ⇔ ¬p∨q</td></tr>
+        <tr><td>逆、否、逆否命題</td><td>逆 = 對調，否 = 加非，逆否 = 都做；<b>原命題和逆否命題同真同假</b></td></tr>
+        <tr><td>化簡一長串式子</td><td>先拆雙否定，再把 q 和 ¬q 湊在一起；∨ 裡有 q∨¬q → T，∧ 裡有 q∧¬q → F</td></tr>
+        <tr><td>Ch2：是不是敘述</td><td>能說對或錯就是（錯的也算）；問句、命令句、有沒給值的 x 都不是</td></tr>
+        <tr><td>Ch2：p→q 為假</td><td>直接得到 p = 1、q = 0，代進去算</td></tr>
+        <tr><td>Ch2：哪些是恆真</td><td>反過來找讓它變 0 的情況：後面設 0、看前面能不能是 1</td></tr>
+        <tr><td>Ch2：替換規則</td><td>先把 → 換成 ¬∨，再用笛摩根、結合、吸收；重複的大塊取名 s</td></tr>
+        <tr><td>Ch2：對偶</td><td>∧↔∨、T↔F 互換，¬ 不動</td></tr>
+        <tr><td>Ch2：矛盾法 ⇒</td><td>假設結論 0、前提 1，從結論拆開推到矛盾</td></tr>
+        <tr><td>Ch2：∀、∃</td><td>先解出機器什麼時候是真；∀ 找一個反例就假，∃ 找一個例子就真</td></tr>
+        <tr><td>Ch4：歸納法</td><td>基底 + 「前面倒了下一張也倒」；5 和 7 要連續 5 個基底</td></tr>
+        <tr><td>Ch4：遞迴定義</td><td>寫第一項 + 下一項怎麼由上一項算（看相鄰兩項的差）</td></tr>
+        <tr><td>Ch4：整除證明</td><td>新式 = 31 × (…) + k × 舊式；試 k 讓係數對上</td></tr>
+        <tr><td>Ch4：gcd = 1</td><td>交叉乘相減把 n 消掉，剩 1</td></tr>
+        <tr><td>Ch4：質因數分解</td><td>從 2、3、5、7、11 一直除到 1</td></tr>
+        <tr><td>推論是否有效</td><td>換成符號，用推論規則一行一行推、每行寫理由；或用矛盾法假設結論的相反</td></tr>
+        <tr><td>Σ 歸納法證明</td><td>Basis Step → 假設 n=k 成立 → n=k+1 時用假設代入 → 依數學歸納法，故得證</td></tr>
+        <tr><td>gcd、lcm</td><td>輾轉相除到餘數 0，最後非 0 餘數是 gcd；lcm = a×b÷gcd</td></tr>
+        <tr><td>數因數</td><td>質因數分解後，因數個數 = (每個次方 + 1) 相乘；限定條件就縮小每個次方能選的範圍</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section><p style="margin-top:3em;font-size:.85em;opacity:.7">個人學習筆記，由 AI 協助整理，可能有錯，請以課本和老師的說明為準。歡迎個人學習使用。</p></main></body></html>
